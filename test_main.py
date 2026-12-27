@@ -63,3 +63,19 @@ def test_spam(c):
 def test_khong_lo_file(c):
     for u in ("/.env", "/main.py", "/mucngay.db", "/bang-gia.csv", "/openapi.json", "/docs"):
         assert c.get(u).status_code == 404
+
+
+def test_vercel_thieu_db_thi_bao_loi(monkeypatch):
+    monkeypatch.setattr(main, "THIEU_DB", True)
+    with TestClient(main.app) as c:
+        assert c.get("/").status_code == 200
+        r = c.post("/api/phieu", json={"ten": "A", "sdt": "0900000009", "mon": [{"ten": "x"}]})
+        assert r.status_code == 503
+
+
+def test_ip_khach_chi_tin_header_tren_vercel(monkeypatch):
+    from starlette.requests import Request
+    q = Request({"type": "http", "headers": [(b"x-real-ip", b"1.2.3.4")], "client": ("9.9.9.9", 1)})
+    assert main.ip_khach(q) == "9.9.9.9"
+    monkeypatch.setattr(main, "TREN_VERCEL", True)
+    assert main.ip_khach(q) == "1.2.3.4"

@@ -4,7 +4,6 @@ import re
 import secrets
 import time
 from collections import defaultdict, deque
-from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal
@@ -13,8 +12,9 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import JSON, BigInteger, DateTime, String, Text, create_engine, func, select
+from sqlalchemy import JSON, BigInteger, DateTime, String, Text, create_engine, func, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy.pool import NullPool
 
 GOC = Path(__file__).parent
 
@@ -31,9 +31,16 @@ def doc_env() -> None:
 
 doc_env()
 
-DB_URL = os.getenv("DATABASE_URL") or f"sqlite:///{(GOC / 'mucngay.db').as_posix()}"
+TREN_VERCEL = bool(os.getenv("VERCEL"))
+# Ổ đĩa trên Vercel bị xoá liên tục: thiếu DATABASE_URL thì báo lỗi, không lưu tạm vào SQLite
+THIEU_DB = TREN_VERCEL and not os.getenv("DATABASE_URL")
+DB_URL = os.getenv("DATABASE_URL", "").strip() or f"sqlite:///{(GOC / 'mucngay.db').as_posix()}"
 DB_URL = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", DB_URL)
-engine = create_engine(DB_URL, pool_pre_ping=True)
+if DB_URL.startswith("postgresql"):
+    # Supabase đã gộp kết nối sẵn (pooler), không dùng được prepared statement
+    engine = create_engine(DB_URL, poolclass=NullPool, connect_args={"prepare_threshold": None, "connect_timeout": 10})
+else:
+    engine = create_engine(DB_URL)
 
 TrangThai = Literal["moi", "canh_gia", "bao_gia", "dong_y", "da_mua", "da_giao", "huy"]
 CHU_MA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"  # bỏ 0, O, 1, I cho khỏi đọc nhầm
@@ -95,7 +102,25 @@ class SuaPhieu(Gon):
     ghi_chu_rieng: str | None = Field(default=None, max_length=2000)
 
 
+_da_tao_bang = False
+
+
+def tao_bang() -> None:
+    global _da_tao_bang
+    if _da_tao_bang:
+        return
+    Base.metadata.create_all(engine)
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as c:  # chặn đọc bảng qua Data API công khai của Supabase
+            if not c.scalar(text("select relrowsecurity from pg_class where oid = 'phieu'::regclass")):
+                c.execute(text("alter table phieu enable row level security"))
+    _da_tao_bang = True
+
+
 def db():
+    if THIEU_DB:
+        raise HTTPException(503, "Trang chưa nhận phiếu được. Bạn quay lại sau nhé.")
+    tao_bang()
     with Session(engine) as s:
         yield s
 
@@ -106,12 +131,19 @@ DB = Annotated[Session, Depends(db)]
 _luot: dict[str, deque] = defaultdict(deque)
 
 
+def ip_khach(request: Request) -> str:
+    # Vercel tự ghi đè x-real-ip nên khách không giả được; ở nơi khác thì không tin header này
+    if TREN_VERCEL and (ip := request.headers.get("x-real-ip")):
+        return ip
+    return request.client.host if request.client else "?"
+
+
 def gioi_han(ten: str, toi_da: int, giay: int):
     def kiem(request: Request):
         nay = time.monotonic()
         if len(_luot) > 10_000:
             _luot.clear()
-        q = _luot[f"{ten}:{request.client.host if request.client else '?'}"]
+        q = _luot[f"{ten}:{ip_khach(request)}"]
         while q and nay - q[0] > giay:
             q.popleft()
         if len(q) >= toi_da:
@@ -145,13 +177,7 @@ def tim(s: Session, ma: str, sdt: str) -> Phieu:
     return p
 
 
-@asynccontextmanager
-async def khoi_dong(_: FastAPI):
-    Base.metadata.create_all(engine)
-    yield
-
-
-app = FastAPI(title="Múc Ngay", lifespan=khoi_dong, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Múc Ngay", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.middleware("http")
