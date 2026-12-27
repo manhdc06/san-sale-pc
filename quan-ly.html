@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23ffd60a%22%2F%3E%3Cpath%20d%3D%22M6%2019h18a9%209%200%200%201-18%200z%22%20fill%3D%22%2316150f%22%2F%3E%3Cpath%20d%3D%22M23%2020%2028%207%22%20stroke%3D%22%2316150f%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23d92b1c%22%2F%3E%3C%2Fsvg%3E"><title>Quản lý phiếu – Múc Ngay</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1a1913;background:#f3f3f1}
+header{background:#ffd60a;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}h1{font-size:20px}
+select,input,textarea,button{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;padding:8px 16px;border-radius:4px;border:1.5px solid #1a1913;background:#fff}
+button.c{background:#1a1913;color:#fff}select,input,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid #8b887b;border-radius:4px;background:#fff}
+header select{width:auto}main{max-width:1000px;margin:auto;padding:20px}
+article{background:#fff;border:1px solid #d9d6ca;border-radius:6px;padding:18px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+h2{font-size:18px}ul{padding-left:20px;margin:8px 0}.x{color:#5c594c}a{color:#24408e}label{display:block;font-weight:600;margin-bottom:10px;font-size:15px}li{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}@media(max-width:700px){article{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Phiếu nhờ mua</h1><select id="loc" aria-label="Lọc trạng thái"></select><button id="tai">Tải lại</button><span id="tin" role="status"></span></header><main id="ds"></main>
+<script>
+const TT={moi:"Mới nhận",canh_gia:"Đang canh giá",bao_gia:"Đã báo giá",dong_y:"Khách đồng ý",da_mua:"Đã mua",da_giao:"Đã giao",huy:"Đã huỷ"};
+const $=s=>document.querySelector(s),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const o=(nhan,i)=>{const l=el("label",nhan);l.append(i);return l};
+const goi=async(u,opt)=>{const r=await fetch(u,opt),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail==="string"?d.detail:"Có ô nhập chưa đúng.");return d};
+async function tai(){try{
+  const l=$("#loc").value,d=await goi("/api/quan-ly/phieu"+(l?"?trang_thai="+l:""));
+  $("#loc").replaceChildren(new Option("Tất cả",""),...Object.entries(TT).map(([k,t])=>new Option(`${t} (${d.dem[k]||0})`,k)));$("#loc").value=l;
+  $("#ds").replaceChildren(...d.phieu.map(ve));if(!d.phieu.length)$("#ds").append(el("p","Chưa có phiếu nào ở mục này."))}catch(e){$("#tin").textContent=e.message}}
+function ve(p){
+  const a=el("article"),t=el("div"),s=el("form"),ul=el("ul"),g=el("a","Nhắn Zalo"),c=el("a",p.sdt);
+  p.mon.forEach(m=>ul.append(el("li",`${m.ten} × ${m.so_luong}${m.gia?" (muốn: "+m.gia+")":""}`)));
+  g.href="https://zalo.me/"+p.sdt;g.target="_blank";g.rel="noopener";c.href="tel:"+p.sdt;
+  const lh=el("p",p.ten+", ");lh.append(c,", ",g);const tg=el("p",new Date(p.tao_luc+(/Z|[+]/.test(p.tao_luc)?"":"Z")).toLocaleString("vi-VN"));tg.className="x";
+  t.append(el("h2",p.ma+": "+TT[p.trang_thai]),tg,lh,ul);if(p.ghi_chu)t.append(el("p","Khách ghi: "+p.ghi_chu));
+  const tt=el("select"),gia=el("input"),ln=el("textarea"),gr=el("textarea"),b=el("button","Lưu");b.className="c";
+  Object.entries(TT).forEach(([k,v])=>tt.append(new Option(v,k)));tt.value=p.trang_thai;gia.inputMode="numeric";gia.value=p.gia_bao?p.gia_bao.toLocaleString("vi-VN"):"";
+  gia.oninput=()=>{const n=gia.value.replace(/\D/g,"");gia.value=n?Number(n).toLocaleString("vi-VN"):""};ln.value=p.loi_nhan;gr.value=p.ghi_chu_rieng;ln.rows=gr.rows=2;
+  s.append(o("Trạng thái",tt),o("Giá báo khách (đồng)",gia),o("Lời nhắn cho khách",ln),o("Ghi chú riêng, khách không thấy",gr),b);
+  s.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await goi("/api/quan-ly/phieu/"+p.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trang_thai:tt.value,gia_bao:Number(gia.value.replace(/\D/g,""))||null,loi_nhan:ln.value,ghi_chu_rieng:gr.value})});$("#tin").textContent="Đã lưu "+p.ma;await tai()}catch(er){$("#tin").textContent=er.message;b.disabled=false}};
+  a.append(t,s);return a}
+$("#loc").onchange=tai;$("#tai").onclick=()=>{$("#tin").textContent="";tai()};tai();
+</script></body></html>

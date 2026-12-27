@@ -1,0 +1,65 @@
+import os
+import tempfile
+
+os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "t.db").replace("\\", "/")
+os.environ["ADMIN_PASSWORD"] = "mat-khau-chi-de-test"
+
+import pytest
+from fastapi.testclient import TestClient
+
+import main
+
+AD = ("admin", "mat-khau-chi-de-test")
+PHIEU = {"ten": "Lan", "sdt": "+84 901 234 567", "mon": [{"ten": "Nồi chiên", "so_luong": 2, "gia": "dưới 1tr"}], "ghi_chu": "cần gấp"}
+
+
+@pytest.fixture
+def c():
+    main._luot.clear()
+    with TestClient(main.app) as c:
+        yield c
+
+
+def test_tu_luc_gui_den_luc_khach_dong_y(c):
+    ma = c.post("/api/phieu", json=PHIEU).json()["ma"]
+    r = c.post(f"/api/phieu/{ma.lower()}/tra", json={"sdt": "0901234567"}).json()
+    assert r["trang_thai"] == "moi" and r["mon"][0]["so_luong"] == 2
+    assert "ghi_chu_rieng" not in r and "sdt" not in r
+    assert c.post(f"/api/phieu/{ma}/dong-y", json={"sdt": "0901234567"}).status_code == 409
+    id = next(p["id"] for p in c.get("/api/quan-ly/phieu", auth=AD).json()["phieu"] if p["ma"] == ma)
+    u = f"/api/quan-ly/phieu/{id}"
+    assert c.patch(u, json={"trang_thai": "bao_gia"}, auth=AD).status_code == 422
+    assert c.patch(u, json={"trang_thai": "bao_gia", "gia_bao": 1500000, "ghi_chu_rieng": "lãi 100k"}, auth=AD).status_code == 200
+    assert c.post(f"/api/phieu/{ma}/dong-y", json={"sdt": "0901234567"}).json()["trang_thai"] == "dong_y"
+
+
+def test_sai_sdt_khong_xem_duoc(c):
+    ma = c.post("/api/phieu", json=PHIEU).json()["ma"]
+    assert c.post(f"/api/phieu/{ma}/tra", json={"sdt": "0999999999"}).status_code == 404
+
+
+@pytest.mark.parametrize("sua", [{"sdt": "123"}, {"ten": "  "}, {"mon": []}, {"mon": [{"ten": "x"}] * 9}, {"ghi_chu": "x" * 1001}])
+def test_du_lieu_sai_bi_tu_choi(c, sua):
+    assert c.post("/api/phieu", json=PHIEU | sua).status_code == 422
+
+
+def test_quan_ly_can_mat_khau(c, monkeypatch):
+    for u in ("/quan-ly", "/api/quan-ly/phieu"):
+        assert c.get(u).status_code == 401
+        assert c.get(u, auth=("admin", "sai")).status_code == 401
+        assert c.get(u, auth=AD).status_code == 200
+    assert c.patch("/api/quan-ly/phieu/1", json={}).status_code == 401
+    monkeypatch.setenv("ADMIN_PASSWORD", "")
+    assert c.get("/quan-ly", auth=("admin", "")).status_code == 503
+
+
+def test_spam(c):
+    truoc = len(c.get("/api/quan-ly/phieu", auth=AD).json()["phieu"])
+    assert c.post("/api/phieu", json=PHIEU | {"website": "http://spam"}).status_code == 201
+    assert len(c.get("/api/quan-ly/phieu", auth=AD).json()["phieu"]) == truoc
+    assert [c.post("/api/phieu", json=PHIEU).status_code for _ in range(5)] == [201] * 4 + [429]
+
+
+def test_khong_lo_file(c):
+    for u in ("/.env", "/main.py", "/mucngay.db", "/bang-gia.csv", "/openapi.json", "/docs"):
+        assert c.get(u).status_code == 404

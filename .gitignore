@@ -1,2 +1,7 @@
 bang-gia.csv
 ban-phac-2.html
+.env
+*.db
+.venv/
+__pycache__/
+.pytest_cache/
