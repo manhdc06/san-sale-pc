@@ -3,443 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SănPC – Săn linh kiện PC chính hãng, giá tốt hơn mua lẻ</title>
-<meta name="description" content="SănPC là bên trung gian săn linh kiện PC chính hãng lúc giảm giá trên các sàn và mua lại cho bạn với giá thấp hơn mặt bằng cửa hàng lớn. Bảo hành theo hãng.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Múc Ngay – Gửi món bạn thích, chúng tôi săn giá</title>
+<meta name="description" content="Gửi link hoặc tên món bạn muốn mua. Múc Ngay canh giá trên nhiều sàn, báo giá tốt và mua giúp khi bạn đồng ý.">
+<meta property="og:title" content="Múc Ngay – Thấy hời là múc ngay"><meta property="og:description" content="Gửi món bạn thích, chúng tôi canh giá trên nhiều sàn và mua giúp khi bạn đồng ý.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23ffd60a%22%2F%3E%3Cpath%20d%3D%22M6%2019h18a9%209%200%200%201-18%200z%22%20fill%3D%22%2316150f%22%2F%3E%3Cpath%20d%3D%22M23%2020%2028%207%22%20stroke%3D%22%2316150f%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23d92b1c%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0b0f14;--bg2:#111821;--card:#151e29;--line:#223042;
-  --ink:#eef3f8;--mut:#93a3b5;
-  --acc:#b7f34a;--acc2:#38d6ff;--hot:#ff5a36;
-  --r:18px;--max:1180px;
-}
+:root{--yel:#ffd60a;--ink:#16150f;--mut:#5d5a4e;--line:#dcdad2;--red:#d92b1c;--bg:#fff}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-img,svg{display:block;max-width:100%}
-.wrap{max-width:var(--max);margin:auto;padding:0 20px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
-
-/* ---------- Header ---------- */
-header{position:sticky;top:0;z-index:50;background:rgba(11,15,20,.78);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
-header.scrolled{border-color:var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
-.logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#0b0f14;font-weight:800;font-size:15px}
-.logo b{color:var(--acc)}
-.menu{display:flex;gap:28px;font-weight:500;color:var(--mut);font-size:15px}
-.menu a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px/1 inherit;font-family:inherit;padding:14px 22px;border-radius:999px;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s;min-height:46px}
-.btn-acc{background:var(--acc);color:#0b0f14;box-shadow:0 8px 30px -8px rgba(183,243,74,.6)}
-.btn-acc:hover{transform:translateY(-2px);box-shadow:0 12px 36px -8px rgba(183,243,74,.8)}
-.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn-ghost:hover{border-color:var(--mut)}
-.burger{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;width:44px;height:44px;cursor:pointer;font-size:20px}
-@media(max-width:860px){
-  .menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg2);border-bottom:1px solid var(--line)}
-  .menu.open{display:flex}
-  .menu a{padding:16px 20px;border-top:1px solid var(--line)}
-  .burger{display:block}
-  .nav .btn-acc{display:none}
-}
-
-/* ---------- Hero ---------- */
-.hero{position:relative;padding:72px 0 90px;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:720px;height:720px;background:radial-gradient(closest-side,rgba(56,214,255,.18),transparent);pointer-events:none}
-.hero::after{content:"";position:absolute;left:-200px;bottom:-300px;width:640px;height:640px;background:radial-gradient(closest-side,rgba(183,243,74,.14),transparent);pointer-events:none}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;position:relative;z-index:1}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(183,243,74,.1);color:var(--acc);font-weight:600;font-size:14px;border:1px solid rgba(183,243,74,.25)}
-.pill i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.3}}
-h1{font-size:clamp(36px,5.4vw,64px);line-height:1.04;letter-spacing:-.035em;margin:20px 0 18px;font-weight:800;text-wrap:balance}
-h1 .grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(17px,1.6vw,19px);color:var(--mut);max-width:560px}
-.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 34px}
-.trust{display:flex;gap:28px;flex-wrap:wrap}
-.trust div{font-size:14px;color:var(--mut)}
-.trust strong{display:block;font-size:26px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
-
-.compare{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 30px 80px -30px rgba(0,0,0,.8);position:relative}
-.compare-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.compare-head span{font-size:13px;color:var(--mut)}
-.compare h3{font-size:19px}
-.rig{display:flex;gap:18px;align-items:center;margin-bottom:20px}
-.rig svg{flex:0 0 110px}
-.parts{list-style:none;padding:0;font-size:14px;color:var(--mut);display:grid;gap:4px}
-.parts li::before{content:"▸ ";color:var(--acc2)}
-.bars{display:grid;gap:12px}
-.bar{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center;font-size:14px}
-.bar .track{height:12px;border-radius:99px;background:#0d141c;overflow:hidden}
-.bar .fill{height:100%;border-radius:99px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
-.bar.them .fill{background:#4a5a6d}
-.bar.us .fill{background:linear-gradient(90deg,var(--acc),var(--acc2))}
-.bar b{font-variant-numeric:tabular-nums}
-.total{display:flex;justify-content:space-between;gap:12px;font-size:17px}
-.save{margin-top:18px;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(255,90,54,.1);border:1px dashed rgba(255,90,54,.4)}
-.save b{color:var(--hot);font-size:22px}
-.note{font-size:12px;color:var(--mut);margin-top:10px;opacity:.8}
-.fan{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.rgb{animation:rgb 4s linear infinite}
-@keyframes rgb{0%{stop-color:#b7f34a}33%{stop-color:#38d6ff}66%{stop-color:#c86bff}100%{stop-color:#b7f34a}}
-@media(max-width:960px){.hero-grid{grid-template-columns:1fr}.hero{padding:48px 0 70px}}
-
-/* ---------- Marquee ---------- */
-.strip{border-block:1px solid var(--line);background:var(--bg2);overflow:hidden;padding:16px 0}
-.strip-in{display:flex;gap:48px;white-space:nowrap;animation:slide 30s linear infinite;width:max-content;color:var(--mut);font-weight:600}
-.strip-in span::before{content:"✦";color:var(--acc);margin-right:12px}
-@keyframes slide{to{transform:translateX(-50%)}}
-
-/* ---------- Sections ---------- */
-section{padding:96px 0}
-.sec-head{max-width:680px;margin-bottom:48px}
-.eyebrow{color:var(--acc);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
-h2{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.03em;margin:10px 0 14px;text-wrap:balance}
-.sec-head p{color:var(--mut);font-size:17px}
-
-.why{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.why-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:transform .2s,border-color .2s}
-.why-card:hover{transform:translateY(-4px);border-color:rgba(183,243,74,.4)}
-.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(56,214,255,.1);color:var(--acc2);margin-bottom:18px}
-.why-card h3{font-size:18px;margin-bottom:8px}
-.why-card p{color:var(--mut);font-size:15px}
-@media(max-width:960px){.why{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.why{grid-template-columns:1fr}}
-
-/* ---------- Builds ---------- */
-#builds{background:var(--bg2)}
-.tools{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:32px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{background:transparent;border:1px solid var(--line);color:var(--mut);padding:10px 18px;border-radius:999px;font:600 14px inherit;font-family:inherit;cursor:pointer;min-height:44px}
-.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.budget{min-width:280px;flex:0 1 360px}
-.budget label{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:8px}
-.budget label b{color:var(--ink)}
-input[type=range]{width:100%;accent-color:var(--acc);height:28px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:640px){.grid{grid-template-columns:1fr}}
-.build{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;position:relative;transition:transform .2s,border-color .2s,opacity .25s}
-.build:hover{transform:translateY(-4px);border-color:rgba(56,214,255,.45)}
-.build.hide{display:none}
-.build.hot{border-color:rgba(183,243,74,.5)}
-.tag{position:absolute;top:18px;right:18px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--acc);color:#0b0f14}
-.cat{font-size:13px;color:var(--acc2);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.build h3{font-size:22px;margin:6px 0 4px;letter-spacing:-.02em}
-.build .use{color:var(--mut);font-size:14px;margin-bottom:16px}
-.spec{list-style:none;padding:0;display:grid;gap:9px;font-size:14px;margin-bottom:20px;flex:1}
-.spec li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
-.spec li:last-child{border:0}
-.spec span{color:var(--mut);font-weight:600;font-size:12px;letter-spacing:.04em;padding-top:2px}
-.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.price .now{font-size:28px;font-weight:800;letter-spacing:-.03em}
-.price s{color:var(--mut);font-size:15px}
-.price small{flex-basis:100%;color:var(--mut);font-size:13px}
-.chip{display:inline-block;margin:8px 0 18px;font-size:13px;font-weight:700;color:var(--hot);background:rgba(255,90,54,.12);padding:5px 10px;border-radius:8px;width:max-content}
-.chip.deal{color:var(--acc);background:rgba(183,243,74,.1)}
-.build .btn{width:100%}
-.empty{display:none;text-align:center;color:var(--mut);padding:40px;border:1px dashed var(--line);border-radius:20px}
-.empty.show{display:block}
-
-/* ---------- Steps ---------- */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
-.step{position:relative;padding:28px 24px;border-radius:var(--r);background:linear-gradient(180deg,var(--card),transparent);border:1px solid var(--line)}
-.step::before{counter-increment:s;content:"0" counter(s);font-size:44px;font-weight:800;letter-spacing:-.04em;background:linear-gradient(180deg,var(--acc),transparent);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:10px;line-height:1}
-.step h3{font-size:18px;margin-bottom:8px}
-.step p{color:var(--mut);font-size:15px}
-@media(max-width:960px){.steps{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.steps{grid-template-columns:1fr}}
-
-/* ---------- Channels + warranty ---------- */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:860px){.split{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px}
-.panel h3{font-size:24px;letter-spacing:-.02em;margin-bottom:10px}
-.panel>p{color:var(--mut);margin-bottom:22px}
-.chan{display:flex;flex-wrap:wrap;gap:10px}
-.chan span{padding:12px 18px;border-radius:12px;border:1px solid var(--line);font-weight:600;font-size:15px;background:var(--bg2)}
-.check{list-style:none;padding:0;display:grid;gap:12px}
-.check li{display:flex;gap:12px;align-items:flex-start}
-.check li::before{content:"✓";flex:0 0 26px;height:26px;border-radius:50%;background:rgba(183,243,74,.15);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:14px}
-.ph{color:var(--acc2);border-bottom:1px dashed var(--acc2)}
-
-/* ---------- FAQ ---------- */
-.faq{max-width:820px;display:grid;gap:12px}
-details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 22px}
-summary{cursor:pointer;list-style:none;padding:20px 0;font-weight:600;font-size:17px;display:flex;justify-content:space-between;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:24px;line-height:1;color:var(--acc);transition:transform .2s}
-details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--mut);padding-bottom:20px}
-
-/* ---------- CTA ---------- */
-.cta{position:relative;border-radius:32px;padding:64px 48px;overflow:hidden;background:linear-gradient(135deg,#17240b,#0c2430);border:1px solid rgba(183,243,74,.25);display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
-.cta::before{content:"";position:absolute;right:-120px;top:-120px;width:400px;height:400px;background:radial-gradient(closest-side,rgba(183,243,74,.25),transparent)}
-.cta h2{margin-top:0}
-.cta p{color:#c4d2c9}
-form{position:relative;display:grid;gap:12px}
-.field{display:grid;gap:6px}
-.field label{font-size:14px;font-weight:600}
-.field input,.field select,.field textarea{font:16px inherit;font-family:inherit;color:var(--ink);background:rgba(11,15,20,.7);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-height:48px;width:100%}
-.field textarea{min-height:84px;resize:vertical}
-.done{display:grid;gap:10px}
-.done[hidden],.done [hidden]{display:none}
-.done pre{font:15px/1.6 inherit;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(11,15,20,.7);border:1px dashed var(--mut);border-radius:12px;padding:14px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:860px){.cta{grid-template-columns:1fr;padding:40px 24px}.row2{grid-template-columns:1fr}}
-
-/* ---------- Footer ---------- */
-footer{border-top:1px solid var(--line);padding:56px 0 30px;margin-top:96px;color:var(--mut);font-size:15px}
-.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;margin-bottom:40px}
-.foot h4{color:var(--ink);font-size:15px;margin-bottom:14px}
-.foot ul{list-style:none;padding:0;display:grid;gap:8px}
-.foot a:hover{color:var(--ink)}
-.copy{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:24px;font-size:13px}
-@media(max-width:860px){.foot{grid-template-columns:1fr 1fr}}
-
-/* ---------- Misc ---------- */
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));background:var(--acc);color:#0b0f14;font-weight:700;padding:14px 22px;border-radius:14px;transition:transform .3s;z-index:99;max-width:calc(100% - 32px)}
-.toast.show{transform:translate(-50%,0)}
-.float{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:var(--acc2);color:#0b0f14;display:grid;place-items:center;box-shadow:0 10px 30px -6px rgba(56,214,255,.7);font-weight:800;font-size:13px}
-.float[hidden]{display:none}
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
-.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1140px;margin:auto;padding:0 20px}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:3px}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:9;background:var(--yel);border-bottom:2px solid var(--ink)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:66px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
+.mark{width:34px;height:34px}
+nav{display:flex;gap:26px;align-items:center;font-weight:500}
+nav a{text-decoration:none}nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border:2px solid var(--ink);border-radius:8px;background:var(--ink);color:#fff;font:inherit;font-weight:700;line-height:1.2;text-decoration:none;cursor:pointer}
+.btn:hover{background:#3a382c}
+.btn.line{background:none;color:var(--ink)}.btn.line:hover{background:var(--ink);color:#fff}
+nav .btn{min-height:42px;padding:8px 16px}
+h1{font-size:clamp(46px,9.4vw,116px);line-height:1.02;letter-spacing:-.05em;font-weight:900}
+h2{font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+h3{font-size:18px;line-height:1.35}
+.sub{color:var(--mut);max-width:62ch;margin-top:12px}
+.hero{background:var(--yel);padding:64px 0 72px;border-bottom:2px solid var(--ink)}
+.hero p{font-size:19px;max-width:54ch;margin:22px 0 28px}
+.ask{display:flex;gap:10px;max-width:760px}
+.ask input{flex:1;min-width:0;border-width:2px;border-color:var(--ink);min-height:58px;font-size:17px}
+.ask .btn{min-height:58px}
+section{padding:76px 0}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin-top:30px;gap:2px;background:var(--ink)}
+.cats button{display:flex;flex-direction:column;justify-content:flex-start;font:inherit;text-align:left;color:inherit;background:#fff;border:0;padding:20px;cursor:pointer;min-height:112px}
+.cats button:hover,.cats button:focus-visible{background:var(--yel)}
+.cats b{display:block;font-size:18px;line-height:1.3;margin-bottom:4px}.cats span{color:var(--mut);font-size:15px}
+.cats button:hover span{color:var(--ink)}
+.cats :focus-visible{outline-offset:-5px}
+.dark{background:var(--ink);color:#fff}
+.steps{list-style:none;counter-reset:s;padding:0;margin-top:36px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:block;font-weight:900;font-size:56px;line-height:1;color:var(--yel);margin-bottom:12px}
+.steps p{color:#c9c6b9;margin-top:6px}
+.tools{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:20px;margin:28px 0 22px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-weight:500;padding:9px 16px;min-height:44px;border:2px solid var(--line);border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+.tab:hover{border-color:var(--ink)}.tab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.budget{flex:0 1 320px}.budget label{display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:30px;accent-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.build{border:2px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column}
+.build h3{font-size:21px}.use{color:var(--mut);font-size:15px}
+.spec{list-style:none;padding:0;margin:14px 0;flex:1;font-size:15px}
+.spec li{display:grid;grid-template-columns:56px 1fr;padding:5px 0;border-bottom:1px solid var(--line)}.spec span{color:var(--mut)}
+.price small{display:block;color:var(--mut);font-size:14px}.price b{font-size:27px;letter-spacing:-.03em;font-weight:800}.price s{color:var(--mut);margin-left:8px}
+.deal{color:var(--red);font-weight:700;margin-bottom:14px}
+.note{color:var(--mut);font-size:15px;margin-top:18px;max-width:80ch}
+.two{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:start}
+.yes{list-style:none;padding:0;margin-top:24px;display:grid;gap:14px}
+.yes li{border-left:4px solid var(--ink);padding-left:14px}
+.ybg{background:var(--yel);border-block:2px solid var(--ink)}
+form{display:grid;gap:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:grid;gap:6px;font-weight:700}
+input:not([type=range]),select,textarea{width:100%;font:inherit;font-weight:400;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:11px 13px;min-height:50px}
+textarea{min-height:96px;resize:vertical}
+#err{color:#a11408;font-weight:700}
+#done{display:grid;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:18px}
+#doneText{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+details{border-bottom:2px solid var(--line);padding:18px 0}summary{font-weight:700;font-size:18px;cursor:pointer}details p{color:var(--mut);margin-top:10px;max-width:72ch}
+footer{background:var(--ink);color:#c9c6b9;padding:36px 0}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}footer .logo{color:#fff}
+@media(max-width:900px){.cats,.steps,.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:32px}nav a:not(.btn){display:none}}
+@media(max-width:600px){section{padding:56px 0}.hero{padding:44px 0 52px}.ask{flex-direction:column}.steps,.grid,.row{grid-template-columns:1fr}.cats button{padding:16px;min-height:120px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<header><div class="wrap"><a class="logo" href="#top"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 18h22a11 11 0 0 1-22 0z" fill="currentColor"/><path d="M25 19 31 4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="15" cy="10" r="5" fill="var(--red)"/></svg>Múc Ngay</a>
+<nav aria-label="Menu chính"><a href="#nganh">Ngành hàng</a><a href="#cach">Cách mua</a><a href="#pc">Bộ PC</a><a href="#hoi">Hỏi đáp</a><a class="btn" href="#gui">Gửi món cần săn</a></nav></div></header>
+<main id="top">
+<div class="hero"><div class="wrap">
+  <h1>Thấy hời là múc&nbsp;ngay.</h1>
+  <p>Gửi món bạn thích. Chúng tôi canh giá trên Shopee, Lazada, TikTok Shop, Tiki và các shop khác, rồi mua giúp khi bạn đồng ý với giá.</p>
+  <form class="ask" id="ask"><input id="askInput" aria-label="Link hoặc tên món cần săn" placeholder="Dán link hoặc tên món cần săn"><button class="btn">Săn giúp tôi</button></form>
+</div></div>
 
-<header id="top">
-  <div class="wrap nav">
-    <a href="#top" class="logo" aria-label="SănPC trang chủ"><span class="logo-mark">S</span><span>Săn<b>PC</b></span></a>
-    <nav class="menu" id="menu">
-      <a href="#why">Vì sao rẻ</a>
-      <a href="#builds">Cấu hình mẫu</a>
-      <a href="#how">Cách mua</a>
-      <a href="#warranty">Bảo hành</a>
-      <a href="#faq">Hỏi đáp</a>
-    </nav>
-    <a href="#contact" class="btn btn-acc">Nhận báo giá</a>
-    <button class="burger" id="burger" aria-label="Mở menu" aria-expanded="false" aria-controls="menu">☰</button>
+<section id="nganh"><div class="wrap">
+  <h2>Săn mọi thứ, không riêng món nào</h2>
+  <p class="sub">Chọn nhóm hàng để bắt đầu, hoặc dán link nếu bạn đã biết mình muốn gì.</p>
+  <div class="cats" id="cats"></div>
+</div></section>
+
+<section class="dark" id="cach"><div class="wrap">
+  <h2>Bạn chọn món, việc canh giá để chúng tôi</h2>
+  <ol class="steps">
+    <li><h3>Gửi món</h3><p>Dán link hoặc ghi tên món, kèm mức giá bạn muốn mua.</p></li>
+    <li><h3>Chúng tôi canh giá</h3><p>So giá sau voucher ở nhiều nơi và chờ đợt giảm phù hợp.</p></li>
+    <li><h3>Bạn duyệt</h3><p>Bạn xem giá trọn gói trước. Đồng ý thì chúng tôi mới mua.</p></li>
+    <li><h3>Nhận hàng</h3><p>Hàng giao tận nhà, kèm hoá đơn và bảo hành của nơi bán nếu có.</p></li>
+  </ol>
+</div></section>
+
+<section id="pc"><div class="wrap">
+  <h2>Đang cần máy tính? Có sẵn 9 bộ mẫu</h2>
+  <p class="sub">Tổng giá bán lẻ tham khảo ngày 27/12/2026, đã gồm mainboard, vỏ máy và tản nhiệt. Chưa gồm màn hình, phím chuột, Windows và công lắp.</p>
+  <div class="tools"><div class="tabs" id="tabs" role="group" aria-label="Lọc theo nhu cầu"></div>
+  <div class="budget"><label for="budget">Ngân sách tối đa <b id="budgetOut"></b></label><input type="range" id="budget" min="10" max="80" value="80"></div></div>
+  <div class="grid" id="grid"></div>
+  <p id="empty" hidden>Chưa có bộ mẫu trong mức này. <a href="#gui">Gửi ngân sách để được tư vấn riêng.</a></p>
+  <p class="note">Giá thay đổi theo ngày và không phải báo giá. Linh kiện giao nguyên hộp, bạn tự lắp hoặc nhờ thợ gần nhà.</p>
+</div></section>
+
+<section class="ybg" id="gui"><div class="wrap two">
+  <div><h2>Gửi món cần săn</h2>
+    <ul class="yes"><li>Bạn duyệt giá rồi chúng tôi mới mua</li><li>Chỉ mua hàng mới từ nơi bán rõ ràng</li><li>Giao sai hoặc thiếu hàng thì đổi hoặc hoàn tiền</li></ul></div>
+  <form id="form" novalidate>
+    <label class="field">Món cần săn<textarea id="mon" name="mon" placeholder="Dán link, hoặc ghi tên món, màu, size"></textarea></label>
+    <div class="row"><label class="field">Nhóm hàng<select id="nhom" name="nhom"></select></label><label class="field">Giá muốn mua<input name="gia" placeholder="Ví dụ: dưới 500 nghìn"></label></div>
+    <div class="row"><label class="field">Tên của bạn<input name="ten" autocomplete="name"></label><label class="field">Số điện thoại / Zalo<input name="sdt" type="tel" autocomplete="tel" inputmode="tel"></label></div>
+    <p id="err" role="alert"></p>
+    <button class="btn">Soạn tin nhắn</button>
+    <div id="done" hidden><p id="doneMsg" role="status"></p><pre id="doneText" tabindex="0"></pre><a id="zaloBtn" class="btn" target="_blank" rel="noopener" hidden>Mở Zalo để gửi</a></div>
+  </form>
+</div></section>
+
+<section id="hoi"><div class="wrap">
+  <h2>Hỏi đáp</h2>
+  <div style="margin-top:18px">
+  <details open><summary>Các bạn kiếm tiền từ đâu?</summary><p>Giá báo cho bạn là giá trọn gói, đã gồm tiền công săn và mua hộ. Bạn so với giá tự mua rồi quyết định, không có phí phát sinh sau khi chốt.</p></details>
+  <details><summary>Bao lâu thì săn được?</summary><p>Tuỳ món và đợt giảm giá. Nếu cần gấp, bạn ghi rõ ngày cần hàng để chúng tôi báo mức giá tốt nhất đang có.</p></details>
+  <details><summary>Bảo hành thế nào?</summary><p>Bảo hành theo hãng hoặc nơi bán. Khi hàng có lỗi, chúng tôi hỗ trợ bạn liên hệ nơi bán để xử lý.</p></details>
+  <details><summary>Có món nào không nhận săn?</summary><p>Chúng tôi không nhận hàng giả, hàng cấm, thuốc kê đơn và hàng không rõ nguồn gốc.</p></details>
   </div>
-</header>
-
-<main>
-<!-- HERO -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="pill"><i></i>Deal linh kiện cập nhật mỗi ngày</span>
-      <h1>Cùng cấu hình như shop lớn, <span class="grad">săn đúng lúc giảm giá.</span></h1>
-      <p class="lead">Chúng tôi là bên trung gian: canh linh kiện chính hãng lúc giảm giá sâu trên các sàn, mua về và chuyển lại cho bạn với giá tốt hơn mua lẻ. Bạn chọn cấu hình, việc săn deal để chúng tôi lo.</p>
-      <div class="hero-cta">
-        <a href="#builds" class="btn btn-acc">Xem cấu hình mẫu →</a>
-        <a href="#contact" class="btn btn-ghost">Tư vấn theo ngân sách</a>
-      </div>
-      <div class="trust">
-        <div><strong>Từng món</strong>báo giá rõ ràng</div>
-        <div><strong>Hàng mới</strong>nguyên seal</div>
-        <div><strong>Theo hãng</strong>bảo hành chính hãng</div>
-      </div>
-    </div>
-
-    <div class="compare reveal" aria-label="Ví dụ so sánh giá">
-      <div class="compare-head"><h3>Gaming 1080p – RTX 5060</h3><span>Giá 27/12/2026</span></div>
-      <div class="rig">
-        <svg viewBox="0 0 120 150" aria-hidden="true">
-          <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" class="rgb" stop-color="#b7f34a"/><stop offset="1" stop-color="#38d6ff"/></linearGradient></defs>
-          <rect x="8" y="4" width="104" height="142" rx="10" fill="#0d141c" stroke="#2a3a4e" stroke-width="2"/>
-          <rect x="16" y="12" width="60" height="126" rx="6" fill="#111a24" stroke="url(#g)" stroke-width="1.5"/>
-          <g transform="translate(46 42)"><circle r="20" fill="none" stroke="url(#g)" stroke-width="2"/><g class="fan"><path d="M0-17C6-12 6-4 0 0 -6-4-6-12 0-17M17 0C12 6 4 6 0 0 4-6 12-6 17 0M0 17C-6 12-6 4 0 0 6 4 6 12 0 17M-17 0C-12-6-4-6 0 0-4 6-12 6-17 0" fill="#38d6ff" opacity=".55"/></g></g>
-          <g transform="translate(46 98)"><circle r="20" fill="none" stroke="url(#g)" stroke-width="2"/><g class="fan"><path d="M0-17C6-12 6-4 0 0 -6-4-6-12 0-17M17 0C12 6 4 6 0 0 4-6 12-6 17 0M0 17C-6 12-6 4 0 0 6 4 6 12 0 17M-17 0C-12-6-4-6 0 0-4 6-12 6-17 0" fill="#b7f34a" opacity=".55"/></g></g>
-          <rect x="84" y="14" width="20" height="6" rx="3" fill="#2a3a4e"/><circle cx="94" cy="32" r="4" fill="url(#g)"/>
-          <rect x="84" y="120" width="20" height="16" rx="3" fill="#1a2532"/>
-        </svg>
-        <ul class="parts">
-          <li>Core i5-12400F</li><li>RTX 5060 8GB</li><li>16GB DDR4 3200</li><li>SSD NVMe 512GB</li><li>Main B760, nguồn 550W Bronze</li>
-        </ul>
-      </div>
-      <div class="total"><span>Giá bán lẻ tham khảo</span><b>26.285.000đ</b></div>
-      <div class="save"><span>Giá SănPC</span><b>Báo theo deal</b></div>
-      <p class="note">Tổng giá niêm yết từng món tại một shop lớn, đã gồm vỏ máy. Giá thay đổi theo ngày.</p>
-    </div>
-  </div>
-</section>
-
-<div class="strip" aria-hidden="true">
-  <div class="strip-in">
-    <span>Linh kiện chính hãng, có hoá đơn</span><span>Bảo hành chính hãng</span><span>Canh deal mỗi ngày</span><span>Báo giá minh bạch từng món</span><span>Giao toàn quốc</span><span>Bạn duyệt giá trước</span>
-    <span>Linh kiện chính hãng, có hoá đơn</span><span>Bảo hành chính hãng</span><span>Canh deal mỗi ngày</span><span>Báo giá minh bạch từng món</span><span>Giao toàn quốc</span><span>Bạn duyệt giá trước</span>
-  </div>
-</div>
-
-<!-- WHY -->
-<section id="why">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Vì sao rẻ hơn</span>
-      <h2>Rẻ vì cách mua, không phải vì cắt chất lượng</h2>
-      <p>Cửa hàng lớn phải gánh mặt bằng, kho bãi và nhân sự. Chúng tôi theo dõi giá linh kiện trên các sàn mỗi ngày và chốt hàng khi có giá tốt.</p>
-    </div>
-    <div class="why">
-      <div class="why-card reveal">
-        <div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></div>
-        <h3>Canh deal nhiều nơi</h3>
-        <p>Theo dõi giá linh kiện trên nhiều sàn, gom flash sale, mã giảm và hoàn xu.</p>
-      </div>
-      <div class="why-card reveal">
-        <div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
-        <h3>Hàng chính hãng</h3>
-        <p>Chỉ mua từ shop Mall và nhà phân phối chính thức, giữ đủ hoá đơn và tem bảo hành hãng.</p>
-      </div>
-      <div class="why-card reveal">
-        <div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
-        <h3>Kiểm hàng trước khi giao</h3>
-        <p>Đối chiếu đúng mã, kiểm tra seal và tem hãng, quay video mở hộp gửi bạn trước khi giao.</p>
-      </div>
-      <div class="why-card reveal">
-        <div class="ico"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3h18v4H3zM5 7v13h14V7M10 12h4"/></svg></div>
-        <h3>Minh bạch từng món</h3>
-        <p>Báo giá ghi rõ giá từng linh kiện và nguồn mua. Bạn tự so sánh được, không có phí ẩn.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- BUILDS -->
-<section id="builds">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Cấu hình mẫu</span>
-      <h2>Chọn nhu cầu, kéo ngân sách</h2>
-      <p>Tổng giá bán lẻ tham khảo ngày 27/12/2026, đã gồm mainboard, vỏ máy và tản nhiệt; chưa gồm màn hình, phím chuột, Windows và công lắp. Gửi yêu cầu để nhận giá deal.</p>
-    </div>
-    <div class="tools">
-      <div class="tabs" role="group" aria-label="Lọc theo nhu cầu">
-        <button class="tab" data-f="all" aria-pressed="true">Tất cả</button>
-        <button class="tab" data-f="game" aria-pressed="false">Gaming</button>
-        <button class="tab" data-f="work" aria-pressed="false">Văn phòng / Học tập</button>
-        <button class="tab" data-f="create" aria-pressed="false">Đồ hoạ / Stream</button>
-      </div>
-      <div class="budget">
-        <label for="budget">Ngân sách tối đa <b id="budgetOut">80.000.000đ</b></label>
-        <input type="range" id="budget" min="10" max="80" step="1" value="80">
-      </div>
-    </div>
-
-    <div class="grid" id="grid"></div>
-    <p class="empty" id="empty">Chưa có cấu hình mẫu trong mức này. <a href="#contact" style="color:var(--acc)">Gửi ngân sách để được săn cấu hình riêng →</a></p>
-  </div>
-</section>
-
-<!-- HOW -->
-<section id="how">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Cách mua</span>
-      <h2>4 bước, linh kiện về tận nhà</h2>
-    </div>
-    <div class="steps">
-      <div class="step reveal"><h3>Gửi nhu cầu</h3><p>Cho chúng tôi biết ngân sách và bạn dùng máy để làm gì: chơi game nào, làm phần mềm gì.</p></div>
-      <div class="step reveal"><h3>Nhận báo giá</h3><p>Bạn nhận bảng giá từng linh kiện so với giá cửa hàng, kèm lý do chọn.</p></div>
-      <div class="step reveal"><h3>Chốt và đặt cọc</h3><p>Bạn duyệt giá rồi mới đặt cọc. Chúng tôi canh deal và chốt mua từng món đúng giá đã báo.</p></div>
-      <div class="step reveal"><h3>Nhận hàng</h3><p>Linh kiện nguyên hộp, giao toàn quốc. Bạn kiểm tra hàng rồi mới thanh toán phần còn lại.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- CHANNELS + WARRANTY -->
-<section id="warranty" style="padding-top:0">
-  <div class="wrap split">
-    <div class="panel reveal">
-      <span class="eyebrow">Săn ở đâu</span>
-      <h3 style="margin-top:10px">Canh giá trên nhiều sàn</h3>
-      <p>Mỗi sàn giảm giá một kiểu. Chúng tôi so giá sau voucher ở nhiều nơi rồi chọn chỗ mua tốt cho từng món.</p>
-      <div class="chan"><span>Shopee</span><span>Lazada</span><span>TikTok Shop</span><span>Tiki</span><span>Shop máy tính</span></div>
-    </div>
-    <div class="panel reveal">
-      <span class="eyebrow">Bảo hành</span>
-      <h3 style="margin-top:10px">Bảo hành và hỗ trợ</h3>
-      <p>Chúng tôi là bên trung gian mua hàng, nên bảo hành đi theo hãng và shop bán.</p>
-      <ul class="check">
-        <li><span>Từng linh kiện bảo hành chính hãng, có hoá đơn và phiếu bảo hành từ shop bán</span></li>
-        <li><span>Sai mã, thiếu hàng: đổi hoặc hoàn tiền</span></li>
-        <li><span>Hỗ trợ bạn gửi bảo hành với hãng hoặc shop khi có lỗi</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">Hỏi đáp</span><h2>Bạn đang thắc mắc?</h2></div>
-    <div class="faq">
-      <details><summary>Linh kiện săn sale có phải hàng cũ, hàng trôi bảo hành không?</summary><p>Không. Chúng tôi chỉ mua hàng mới, nguyên seal từ shop chính hãng trên sàn, có hoá đơn và bảo hành hãng như mua ở cửa hàng.</p></details>
-      <details><summary>Vì sao giá rẻ hơn cửa hàng lớn được?</summary><p>Các sàn thường có flash sale, mã giảm giá và hoàn xu làm giá linh kiện thấp hơn giá niêm yết. Chúng tôi gom những đợt đó lại và không phải gánh chi phí mặt bằng lớn.</p></details>
-      <details><summary>Các bạn có lắp ráp máy không?</summary><p>Chúng tôi là bên trung gian săn giá và mua hàng, không phải cửa hàng lắp ráp. Linh kiện giao nguyên hộp để bạn tự lắp hoặc nhờ thợ quen.</p></details>
-      <details><summary>Bao lâu thì nhận được hàng?</summary><p>Thường 3 đến 7 ngày kể từ khi chốt cấu hình, gồm thời gian chờ deal và vận chuyển. Nếu cần gấp, chúng tôi ưu tiên linh kiện đang có giá tốt sẵn.</p></details>
-      <details><summary>Bảo hành thế nào khi mua qua trung gian?</summary><p>Mỗi linh kiện vẫn có hoá đơn và bảo hành chính hãng như khi bạn tự mua. Khi có lỗi, chúng tôi hỗ trợ liên hệ hãng hoặc shop bán để xử lý.</p></details>
-      <details><summary>Tôi có được chọn linh kiện theo ý mình không?</summary><p>Có. Bạn có thể đưa cấu hình sẵn, chúng tôi báo giá và góp ý nếu có chỗ nghẽn hiệu năng hoặc lựa chọn hời hơn.</p></details>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section id="contact" style="padding-top:0">
-  <div class="wrap">
-    <div class="cta reveal">
-      <div style="position:relative">
-        <span class="eyebrow">Báo giá miễn phí</span>
-        <h2>Gửi ngân sách, nhận cấu hình phù hợp</h2>
-        <p>Không mua cũng không sao. Bạn vẫn có bảng so sánh giá để tham khảo.</p>
-      </div>
-      <form id="form" novalidate>
-        <div class="row2">
-          <div class="field"><label for="name">Tên của bạn</label><input id="name" name="name" autocomplete="name" placeholder="Nguyễn Văn A" required></div>
-          <div class="field"><label for="phone">Số điện thoại / Zalo</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx" required></div>
-        </div>
-        <div class="row2">
-          <div class="field"><label for="need">Nhu cầu</label><select id="need" name="need"><option>Chơi game</option><option>Văn phòng / Học tập</option><option>Đồ hoạ / Dựng video</option><option>Stream</option><option>Khác</option></select></div>
-          <div class="field"><label for="money">Ngân sách</label><select id="money" name="money"><option>Dưới 15 triệu</option><option selected>15 – 30 triệu</option><option>30 – 50 triệu</option><option>Trên 50 triệu</option></select></div>
-        </div>
-        <div class="field"><label for="msg">Ghi chú (game, phần mềm hay dùng…)</label><textarea id="msg" name="msg" placeholder="VD: chơi Valorant, PUBG; thỉnh thoảng dựng video Premiere"></textarea></div>
-        <button class="btn btn-acc" type="submit">Soạn tin nhắn báo giá</button>
-        <div id="done" class="done" hidden>
-          <p id="doneMsg" role="status"></p>
-          <pre id="doneText" tabindex="0"></pre>
-          <a id="zaloBtn" class="btn btn-ghost" target="_blank" rel="noopener" hidden>Mở Zalo để gửi</a>
-        </div>
-      </form>
-    </div>
-  </div>
-</section>
+</div></section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div>
-        <a href="#top" class="logo" style="margin-bottom:14px"><span class="logo-mark">S</span><span>Săn<b>PC</b></span></a>
-        <p>Săn linh kiện PC giá tốt hộ bạn. Hàng chính hãng, giá minh bạch, bảo hành theo hãng.</p>
-      </div>
-      <div><h4>Sản phẩm</h4><ul><li><a href="#builds">PC Gaming</a></li><li><a href="#builds">PC Văn phòng</a></li><li><a href="#builds">PC Đồ hoạ</a></li><li><a href="#contact">Săn theo yêu cầu</a></li></ul></div>
-      <div><h4>Hỗ trợ</h4><ul><li><a href="#warranty">Chính sách bảo hành</a></li><li><a href="#how">Hướng dẫn mua</a></li><li><a href="#faq">Hỏi đáp</a></li></ul></div>
-      <div><h4>Liên hệ</h4><ul><li id="lienhe">Zalo: đang cập nhật</li></ul></div>
-    </div>
-    <div class="copy"><span>© 2026 SănPC</span><span>Giá trên trang là giá tham khảo ngày 27/12/2026, không phải báo giá.</span></div>
-  </div>
-</footer>
-
-<a href="#contact" class="float" id="zaloFloat" hidden aria-label="Nhắn Zalo">Zalo</a>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer><div class="wrap"><a class="logo" href="#top"><svg class="mark" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 18h22a11 11 0 0 1-22 0z" fill="currentColor"/><path d="M25 19 31 4" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="15" cy="10" r="5" fill="var(--red)"/></svg>Múc Ngay</a><span id="lienhe">Zalo: đang cập nhật</span><span>© 2026 Múc Ngay</span></div></footer>
 
 <script>
-// Cấu hình mẫu. shop = tổng giá bán lẻ tham khảo (27/12/2026), us = giá bán của mình.
-// us:0 thì trang ghi "báo theo deal". Điền giá thật vào us thì trang tự hiện giá và số tiền tiết kiệm.
+const ZALO=""; // ĐIỀN SỐ ZALO Ở ĐÂY, ví dụ "0901234567"
+const NHOM=[["Điện thoại, máy tính","Máy, tai nghe, sạc, màn hình"],["Linh kiện PC","CPU, VGA, RAM, ổ cứng"],["Gia dụng","Nồi, máy hút bụi, máy lọc"],["Mỹ phẩm","Dưỡng da, trang điểm, nước hoa"],["Thời trang","Quần áo, giày, túi, đồng hồ"],["Mẹ và bé","Bỉm, đồ chơi, xe đẩy"],["Thể thao, du lịch","Giày chạy, vali, đồ cắm trại"],["Món khác","Bạn cứ gửi, chúng tôi tìm"]];
+// Bộ PC mẫu. shop = giá bán lẻ tham khảo (27/12/2026), us = giá bán của mình.
+// us:0 thì trang ghi "báo theo deal". Điền giá thật thì trang tự hiện giá và số tiền tiết kiệm.
 const BUILDS=[
   {f:"work",name:"Office Lite",use:"Word, Excel, học online, xem phim",cpu:"Core i3-12100",gpu:"Đồ hoạ tích hợp",main:"H610 DDR4",ram:"8GB DDR4 3200",ssd:"NVMe 512GB",psu:"450W",shop:10274000,us:0},
   {f:"work",name:"Office Pro",use:"Đa nhiệm, kế toán, lập trình",cpu:"Ryzen 5 5600G",gpu:"Radeon tích hợp",main:"A520 DDR4",ram:"16GB DDR4 3200",ssd:"NVMe 512GB",psu:"550W",shop:11455000,us:0},
@@ -451,80 +159,40 @@ const BUILDS=[
   {f:"game",name:"Gaming 2K",use:"Game AAA 2K, ray tracing, DLSS",cpu:"Ryzen 5 7500F",gpu:"RTX 5070 12GB",main:"B650 DDR5",ram:"32GB DDR5 5600",ssd:"NVMe 1TB Gen4",psu:"750W Gold",shop:56563000,us:0},
   {f:"create",name:"Studio",use:"Dựng 4K, Blender, After Effects",cpu:"Ryzen 7 9700X",gpu:"RTX 5070 12GB",main:"B650 DDR5",ram:"64GB DDR5 5200",ssd:"NVMe 2TB Gen4",psu:"850W Gold",shop:77863000,us:0}
 ];
-const vnd=n=>n.toLocaleString("vi-VN")+"đ";
-const grid=document.getElementById("grid");
-grid.innerHTML=BUILDS.map(b=>{
-  const save=b.shop-b.us, pct=Math.round(save/b.shop*100), co=b.us>0&&save>0;
-  const cat={game:"Gaming",work:"Văn phòng",create:"Đồ hoạ / Stream"}[b.f];
-  return `<article class="build${b.hot?" hot":""}" data-f="${b.f}" data-p="${b.us||b.shop}">
-    ${b.hot?`<span class="tag">${b.hot}</span>`:""}
-    <span class="cat">${cat}</span><h3>${b.name}</h3><p class="use">${b.use}</p>
-    <ul class="spec"><li><span>CPU</span>${b.cpu}</li><li><span>VGA</span>${b.gpu}</li><li><span>MAIN</span>${b.main}</li><li><span>RAM</span>${b.ram}</li><li><span>SSD</span>${b.ssd}</li><li><span>PSU</span>${b.psu}</li></ul>
-    ${co?`<div class="price"><span class="now">${vnd(b.us)}</span><s>${vnd(b.shop)}</s></div><span class="chip">Tiết kiệm ${vnd(save)} (-${pct}%)</span>`:`<div class="price"><small>Giá bán lẻ tham khảo</small><span class="now">${vnd(b.shop)}</span></div><span class="chip deal">Giá SănPC: báo theo deal</span>`}
-    <a href="#contact" class="btn btn-ghost" data-pick="${b.name}">Hỏi giá bộ này</a>
-  </article>`}).join("");
+const $=s=>document.querySelector(s),vnd=n=>n.toLocaleString("vi-VN")+"đ";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const go=(nhom,mon)=>{if(nhom)$("#nhom").value=nhom;if(mon)$("#mon").value=mon;$("#gui").scrollIntoView();$("#mon").focus({preventScroll:true})};
+NHOM.forEach(([t,d])=>{const b=el("button");b.type="button";b.append(el("b","",t),el("span","",d));b.onclick=()=>go(t);$("#cats").append(b);$("#nhom").append(new Option(t,t))});
+$("#nhom").value="Món khác";
+$("#ask").onsubmit=e=>{e.preventDefault();go("",$("#askInput").value.trim())};
 
-let filter="all";
-const range=document.getElementById("budget"),out=document.getElementById("budgetOut"),empty=document.getElementById("empty");
-function apply(){
-  const max=+range.value*1e6; out.textContent=vnd(max);
-  let shown=0;
-  grid.querySelectorAll(".build").forEach(c=>{
-    const ok=(filter==="all"||c.dataset.f===filter)&&+c.dataset.p<=max;
-    c.classList.toggle("hide",!ok); if(ok)shown++;
-  });
-  empty.classList.toggle("show",!shown);
-}
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed",x===t));
-  filter=t.dataset.f; apply();
-});
-range.oninput=apply; apply();
-
-// Chọn cấu hình -> điền sẵn vào form
-grid.addEventListener("click",e=>{
-  const a=e.target.closest("[data-pick]"); if(!a)return;
-  document.getElementById("msg").value="Tôi muốn hỏi giá cấu hình: "+a.dataset.pick;
-});
-
-// Menu mobile
-const burger=document.getElementById("burger"),menu=document.getElementById("menu");
-burger.onclick=()=>{const o=menu.classList.toggle("open");burger.setAttribute("aria-expanded",o)};
-menu.querySelectorAll("a").forEach(a=>a.onclick=()=>{menu.classList.remove("open");burger.setAttribute("aria-expanded",false)});
-
-// Header viền khi cuộn
-const hd=document.querySelector("header");
-addEventListener("scroll",()=>hd.classList.toggle("scrolled",scrollY>10),{passive:true});
-
-// Hiện dần + chạy thanh so sánh
-const io=new IntersectionObserver(es=>es.forEach(e=>{
-  if(!e.isIntersecting)return;
-  e.target.classList.add("in");
-  e.target.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%");
-  io.unobserve(e.target);
-}),{threshold:.15});
-document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
-
-// Form: soạn tin nhắn để khách tự gửi qua Zalo (trang này không có máy chủ nhận tin)
-const ZALO=""; // ĐIỀN SỐ ZALO Ở ĐÂY, ví dụ "0901234567"
-const zaloUrl=ZALO&&"https://zalo.me/"+ZALO.replace(/\D/g,"");
-if(zaloUrl){const z=document.getElementById("zaloFloat");z.href=zaloUrl;z.target="_blank";z.rel="noopener";z.hidden=false;document.getElementById("lienhe").textContent="Zalo: "+ZALO}
-const toast=document.getElementById("toast");
-document.getElementById("form").onsubmit=e=>{
-  e.preventDefault();
-  const f=e.target,v=k=>f.elements[k].value.trim();
-  if(!v("name")||!/^[0-9 +]{9,}$/.test(v("phone"))){
-    show("Vui lòng nhập tên và số điện thoại hợp lệ"); return;
-  }
-  const text=["Chào SănPC, mình là "+v("name")+", số "+v("phone")+".","Nhu cầu: "+v("need"),"Ngân sách: "+v("money"),v("msg")&&"Ghi chú: "+v("msg")].filter(Boolean).join("\n");
-  const msg=document.getElementById("doneMsg"),zb=document.getElementById("zaloBtn");
-  document.getElementById("doneText").textContent=text;
-  document.getElementById("done").hidden=false;
-  if(zaloUrl){zb.href=zaloUrl;zb.hidden=false}
-  msg.textContent="Tin nhắn chưa được gửi. Chép đoạn dưới rồi gửi cho chúng tôi qua Zalo.";
-  navigator.clipboard?.writeText(text).then(()=>{msg.textContent="Đã chép tin nhắn. Dán vào Zalo để gửi cho chúng tôi."}).catch(()=>{});
+let loai="all";
+const veBo=()=>{
+  const max=$("#budget").value*1e6,ds=BUILDS.filter(b=>(loai==="all"||b.f===loai)&&(b.us||b.shop)<=max);
+  $("#budgetOut").textContent=vnd(max);$("#empty").hidden=ds.length>0;
+  $("#grid").replaceChildren(...ds.map(b=>{
+    const a=el("article","build"),ul=el("ul","spec"),p=el("div","price"),co=b.us>0&&b.us<b.shop,bt=el("button","btn line","Hỏi giá bộ này");
+    [["CPU",b.cpu],["VGA",b.gpu],["Main",b.main],["RAM",b.ram],["SSD",b.ssd],["Nguồn",b.psu]].forEach(([k,v])=>{const li=el("li");li.append(el("span","",k),el("div","",v));ul.append(li)});
+    if(co)p.append(el("b","",vnd(b.us)),el("s","",vnd(b.shop)));else p.append(el("small","","Giá bán lẻ tham khảo"),el("b","",vnd(b.shop)));
+    bt.type="button";bt.onclick=()=>go("Linh kiện PC","Bộ PC "+b.name+" ("+b.cpu+", "+b.gpu+", "+b.ram+")");
+    a.append(el("h3","",b.name),el("p","use",b.use),ul,p,el("p","deal",co?"Tiết kiệm "+vnd(b.shop-b.us):"Giá Múc Ngay: báo theo deal"),bt);return a}));
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t.dataset.f===loai));
 };
-function show(t){toast.textContent=t;toast.classList.add("show");clearTimeout(show.t);show.t=setTimeout(()=>toast.classList.remove("show"),3200)}
+[["all","Tất cả"],["game","Chơi game"],["work","Văn phòng"],["create","Đồ hoạ, stream"]].forEach(([f,t])=>{const b=el("button","tab",t);b.type="button";b.dataset.f=f;b.onclick=()=>{loai=f;veBo()};$("#tabs").append(b)});
+$("#budget").oninput=veBo;veBo();
+
+const zurl=ZALO&&"https://zalo.me/"+ZALO.replace(/\D/g,"");
+if(zurl){$("#lienhe").textContent="Zalo: "+ZALO;$("#zaloBtn").href=zurl;$("#zaloBtn").hidden=false}
+// Trang không có máy chủ nhận tin: soạn sẵn tin nhắn để khách tự gửi qua Zalo
+$("#form").onsubmit=e=>{
+  e.preventDefault();const f=e.target.elements,v=k=>f[k].value.trim();
+  const thieu=!v("mon")?["mon","Bạn ghi giúp món cần săn."]:!v("ten")?["ten","Bạn ghi giúp tên của mình."]:!/^[0-9 +.]{9,15}$/.test(v("sdt"))?["sdt","Số điện thoại cần từ 9 đến 15 chữ số."]:null;
+  $("#err").textContent=thieu?thieu[1]:"";if(thieu){f[thieu[0]].focus();return}
+  const text=["Chào Múc Ngay, mình là "+v("ten")+", số "+v("sdt")+".","Món cần săn: "+v("mon"),"Nhóm hàng: "+v("nhom"),v("gia")&&"Giá muốn mua: "+v("gia")].filter(Boolean).join("\n");
+  $("#doneText").textContent=text;$("#done").hidden=false;
+  $("#doneMsg").textContent="Tin nhắn chưa được gửi. Chép đoạn dưới rồi gửi cho chúng tôi qua Zalo.";
+  navigator.clipboard?.writeText(text).then(()=>{$("#doneMsg").textContent="Đã chép tin nhắn. Dán vào Zalo để gửi cho chúng tôi."}).catch(()=>{});
+};
 </script>
 </body>
 </html>
