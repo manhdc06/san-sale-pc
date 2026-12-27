@@ -11,6 +11,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import JSON, BigInteger, DateTime, String, Text, create_engine, func, select, text
@@ -198,9 +199,15 @@ async def dau_bao_mat(request: Request, call_next):
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["X-Frame-Options"] = "DENY"
     r.headers["Referrer-Policy"] = "same-origin"
-    if request.url.path != "/":
+    if request.url.path.startswith("/anh/"):
+        r.headers["Cache-Control"] = "public, max-age=86400"
+    elif request.url.path != "/":
         r.headers["Cache-Control"] = "no-store"
     return r
+
+
+# Trên Vercel, thư mục public/ do CDN phục vụ; dòng này để chạy ở máy.
+app.mount("/anh", StaticFiles(directory=GOC / "public" / "anh", check_dir=False), name="anh")
 
 
 @app.get("/", include_in_schema=False)
