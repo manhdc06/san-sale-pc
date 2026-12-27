@@ -79,3 +79,9 @@ def test_ip_khach_chi_tin_header_tren_vercel(monkeypatch):
     assert main.ip_khach(q) == "9.9.9.9"
     monkeypatch.setattr(main, "TREN_VERCEL", True)
     assert main.ip_khach(q) == "1.2.3.4"
+
+
+def test_bo_tham_so_la_trong_url_vercel():
+    u = "postgres://a:b%40c@h:6543/postgres?sslmode=require&supa=base-pooler.x"
+    assert main.bo_tham_so_la(u) == "postgres://a:b%40c@h:6543/postgres?sslmode=require"
+    assert main.bo_tham_so_la("sqlite:///x.db") == "sqlite:///x.db"

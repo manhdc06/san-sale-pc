@@ -7,6 +7,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -31,10 +32,21 @@ def doc_env() -> None:
 
 doc_env()
 
+
+def bo_tham_so_la(url: str) -> str:
+    """Vercel gắn thêm tham số như supa=... mà thư viện Postgres không hiểu."""
+    p = urlsplit(url)
+    if not p.scheme.startswith("postgres"):
+        return url
+    return urlunsplit(p._replace(query=urlencode([(k, v) for k, v in parse_qsl(p.query) if k == "sslmode"])))
+
+
 TREN_VERCEL = bool(os.getenv("VERCEL"))
 # Ổ đĩa trên Vercel bị xoá liên tục: thiếu DATABASE_URL thì báo lỗi, không lưu tạm vào SQLite
-THIEU_DB = TREN_VERCEL and not os.getenv("DATABASE_URL")
-DB_URL = os.getenv("DATABASE_URL", "").strip() or f"sqlite:///{(GOC / 'mucngay.db').as_posix()}"
+# POSTGRES_URL do phần nối Supabase của Vercel tự điền
+URL_CHO_SAN = (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip()
+THIEU_DB = TREN_VERCEL and not URL_CHO_SAN
+DB_URL = bo_tham_so_la(URL_CHO_SAN) or f"sqlite:///{(GOC / 'mucngay.db').as_posix()}"
 DB_URL = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", DB_URL)
 if DB_URL.startswith("postgresql"):
     # Supabase đã gộp kết nối sẵn (pooler), không dùng được prepared statement
