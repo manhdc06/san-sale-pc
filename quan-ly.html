@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%23ffd60a%22%2F%3E%3Cpath%20d%3D%22M6%2019h18a9%209%200%200%201-18%200z%22%20fill%3D%22%2316150f%22%2F%3E%3Cpath%20d%3D%22M23%2020%2028%207%22%20stroke%3D%22%2316150f%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23d92b1c%22%2F%3E%3C%2Fsvg%3E"><title>Quản lý phiếu – Múc Ngay</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%228%22%20fill%3D%22%2386cdf5%22%2F%3E%3Cpath%20d%3D%22M6%2019h18a9%209%200%200%201-18%200z%22%20fill%3D%22%2310202e%22%2F%3E%3Cpath%20d%3D%22M23%2020%2028%207%22%20stroke%3D%22%2310202e%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2212%22%20r%3D%224%22%20fill%3D%22%23d92b1c%22%2F%3E%3C%2Fsvg%3E"><title>Quản lý phiếu – Múc Ngay</title>
 <style>
-*{box-sizing:border-box;margin:0}body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1a1913;background:#f3f3f1}
-header{background:#ffd60a;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}h1{font-size:20px}
-select,input,textarea,button{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;padding:8px 16px;border-radius:4px;border:1.5px solid #1a1913;background:#fff}
-button.c{background:#1a1913;color:#fff}select,input,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid #8b887b;border-radius:4px;background:#fff}
+*{box-sizing:border-box;margin:0}body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#10202e;background:#f1f5f8}
+header{background:#86cdf5;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}h1{font-size:20px}
+select,input,textarea,button{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;padding:8px 16px;border-radius:4px;border:1.5px solid #10202e;background:#fff}
+button.c{background:#10202e;color:#fff}select,input,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid #7b8b98;border-radius:4px;background:#fff}
 header select{width:auto}main{max-width:1000px;margin:auto;padding:20px}
-article{background:#fff;border:1px solid #d9d6ca;border-radius:6px;padding:18px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-h2{font-size:18px}ul{padding-left:20px;margin:8px 0}.x{color:#5c594c}a{color:#24408e}label{display:block;font-weight:600;margin-bottom:10px;font-size:15px}li{overflow-wrap:anywhere}
+article{background:#fff;border:1px solid #cddae3;border-radius:6px;padding:18px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+h2{font-size:18px}ul{padding-left:20px;margin:8px 0}.x{color:#4a5b69}a{color:#24408e}label{display:block;font-weight:600;margin-bottom:10px;font-size:15px}li{overflow-wrap:anywhere}
 :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}@media(max-width:700px){article{grid-template-columns:1fr}}
 </style></head><body>
 <header><h1>Phiếu nhờ mua</h1><select id="loc" aria-label="Lọc trạng thái"></select><button id="tai">Tải lại</button><span id="tin" role="status"></span></header><main id="ds"></main>
