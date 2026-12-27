@@ -16,7 +16,10 @@ const TT={moi:"Mới nhận",canh_gia:"Đang canh giá",bao_gia:"Đã báo giá"
 const $=s=>document.querySelector(s),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 const o=(nhan,i)=>{const l=el("label",nhan);l.append(i);return l};
 const goi=async(u,opt)=>{const r=await fetch(u,opt),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail==="string"?d.detail:"Có ô nhập chưa đúng.");return d};
-async function tai(){try{
+const SHOP={},so=v=>Number(String(v).replace(/\D/g,""))||null;
+const layGia=Promise.all([fetch("/").then(r=>r.text()),fetch("/api/gia?t="+Date.now()).then(r=>r.ok?r.json():{})]).then(([h,g])=>new DOMParser().parseFromString(h,"text/html").querySelectorAll(".sp").forEach(s=>{const m=s.querySelector("[data-mon]").dataset.mon;SHOP[m]=g[m]?.tt||so(s.querySelector(".gtt").textContent)})).catch(()=>{});
+const tongShop=p=>p.mon.every(m=>SHOP[m.ten])?p.mon.reduce((t,m)=>t+SHOP[m.ten]*m.so_luong,0):null;
+async function tai(){try{await layGia;
   const l=$("#loc").value,d=await goi("/api/quan-ly/phieu"+(l?"?trang_thai="+l:""));
   $("#loc").replaceChildren(new Option("Tất cả",""),...Object.entries(TT).map(([k,t])=>new Option(`${t} (${d.dem[k]||0})`,k)));$("#loc").value=l;
   $("#ds").replaceChildren(...d.phieu.map(ve));if(!d.phieu.length)$("#ds").append(el("p","Chưa có phiếu nào ở mục này."))}catch(e){$("#tin").textContent=e.message}}
@@ -26,11 +29,13 @@ function ve(p){
   g.href="https://zalo.me/"+p.sdt;g.target="_blank";g.rel="noopener";c.href="tel:"+p.sdt;
   const lh=el("p",p.ten+", ");lh.append(c,", ",g);const tg=el("p",new Date(p.tao_luc+(/Z|[+]/.test(p.tao_luc)?"":"Z")).toLocaleString("vi-VN"));tg.className="x";
   t.append(el("h2",p.ma+": "+TT[p.trang_thai]),tg,lh,ul);if(p.ghi_chu)t.append(el("p","Khách ghi: "+p.ghi_chu));
-  const tt=el("select"),gia=el("input"),ln=el("textarea"),gr=el("textarea"),b=el("button","Lưu");b.className="c";
+  const tt=el("select"),gia=el("input"),gs=el("input"),ss=el("p"),ln=el("textarea"),gr=el("textarea"),b=el("button","Lưu");b.className="c";
   Object.entries(TT).forEach(([k,v])=>tt.append(new Option(v,k)));tt.value=p.trang_thai;gia.inputMode="numeric";gia.value=p.gia_bao?p.gia_bao.toLocaleString("vi-VN"):"";
-  gia.oninput=()=>{const n=gia.value.replace(/\D/g,"");gia.value=n?Number(n).toLocaleString("vi-VN"):""};ln.value=p.loi_nhan;gr.value=p.ghi_chu_rieng;ln.rows=gr.rows=2;
-  s.append(o("Trạng thái",tt),o("Giá báo khách (đồng)",gia),o("Lời nhắn cho khách",ln),o("Ghi chú riêng, khách không thấy",gr),b);
-  s.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await goi("/api/quan-ly/phieu/"+p.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trang_thai:tt.value,gia_bao:Number(gia.value.replace(/\D/g,""))||null,loi_nhan:ln.value,ghi_chu_rieng:gr.value})});$("#tin").textContent="Đã lưu "+p.ma;await tai()}catch(er){$("#tin").textContent=er.message;b.disabled=false}};
+  gs.inputMode="numeric";gs.value=(p.gia_shop||(p.trang_thai==="moi"||p.trang_thai==="canh_gia"?tongShop(p):0)||0).toLocaleString("vi-VN").replace(/^0$/,"");ss.className="x";ss.style.marginBottom="10px";
+  const soSanh=()=>{const a=so(gs.value),b=so(gia.value);ss.textContent=!b?"":!a?"Chưa có giá shop khác, khách sẽ không thấy so sánh.":b<a?"Khách sẽ thấy: đỡ tốn "+(a-b).toLocaleString("vi-VN")+"đ":"Giá mình đang không rẻ hơn shop khác. Xoá ô giá shop nếu không muốn khách so."};
+  [gia,gs].forEach(i=>i.oninput=()=>{const n=so(i.value);i.value=n?n.toLocaleString("vi-VN"):"";soSanh()});soSanh();ln.value=p.loi_nhan;gr.value=p.ghi_chu_rieng;ln.rows=gr.rows=2;
+  s.append(o("Trạng thái",tt),o("Tổng giá shop khác (đồng), để khách so sánh",gs),o("Giá báo khách (đồng)",gia),ss,o("Lời nhắn cho khách",ln),o("Ghi chú riêng, khách không thấy",gr),b);
+  s.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await goi("/api/quan-ly/phieu/"+p.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trang_thai:tt.value,gia_bao:Number(gia.value.replace(/\D/g,""))||null,gia_shop:so(gs.value),loi_nhan:ln.value,ghi_chu_rieng:gr.value})});$("#tin").textContent="Đã lưu "+p.ma;await tai()}catch(er){$("#tin").textContent=er.message;b.disabled=false}};
   a.append(t,s);return a}
 $("#loc").onchange=tai;$("#tai").onclick=()=>{$("#tin").textContent="";tai()};tai();
 </script></body></html>

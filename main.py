@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import JSON, BigInteger, DateTime, String, Text, create_engine, func, select, text
+from sqlalchemy import JSON, BigInteger, DateTime, String, Text, create_engine, func, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import NullPool
 
@@ -73,6 +73,7 @@ class Phieu(Base):
     ghi_chu: Mapped[str] = mapped_column(Text, default="")
     trang_thai: Mapped[str] = mapped_column(String(12), default="moi", index=True)
     gia_bao: Mapped[int | None] = mapped_column(BigInteger, default=None)
+    gia_shop: Mapped[int | None] = mapped_column(BigInteger, default=None)  # giá shop khác, để khách so sánh
     loi_nhan: Mapped[str] = mapped_column(Text, default="")  # khách đọc được
     ghi_chu_rieng: Mapped[str] = mapped_column(Text, default="")  # chỉ mình đọc
     tao_luc: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
@@ -119,6 +120,7 @@ class PhieuMoi(CoSdt):
 class SuaPhieu(Gon):
     trang_thai: TrangThai | None = None
     gia_bao: int | None = Field(default=None, ge=0, le=10_000_000_000)
+    gia_shop: int | None = Field(default=None, gt=0, le=10_000_000_000)
     loi_nhan: str | None = Field(default=None, max_length=1000)
     ghi_chu_rieng: str | None = Field(default=None, max_length=2000)
 
@@ -141,6 +143,10 @@ def tao_bang() -> None:
     if _da_tao_bang:
         return
     Base.metadata.create_all(engine)
+    if "gia_shop" not in {c["name"] for c in inspect(engine).get_columns("phieu")}:  # bảng tạo từ bản cũ
+        neu = "if not exists " if engine.dialect.name == "postgresql" else ""
+        with engine.begin() as c:
+            c.execute(text(f"alter table phieu add column {neu}gia_shop bigint"))
     if engine.dialect.name == "postgresql":
         with engine.begin() as c:  # chặn đọc bảng qua Data API công khai của Supabase
             for b in ("phieu", "gia_ban"):
@@ -199,7 +205,7 @@ def quan_ly(request: Request, dn: Annotated[HTTPBasicCredentials, Depends(bao_ve
 
 
 def cho_khach(p: Phieu) -> dict:
-    return {"ma": p.ma, "mon": p.mon, "trang_thai": p.trang_thai, "gia_bao": p.gia_bao, "loi_nhan": p.loi_nhan, "tao_luc": p.tao_luc}
+    return {"ma": p.ma, "mon": p.mon, "trang_thai": p.trang_thai, "gia_bao": p.gia_bao, "gia_shop": p.gia_shop, "loi_nhan": p.loi_nhan, "tao_luc": p.tao_luc}
 
 
 def tim(s: Session, ma: str, sdt: str) -> Phieu:
@@ -308,6 +314,6 @@ def sua_phieu(id: int, d: SuaPhieu, s: DB):
     if moi.get("trang_thai") == "bao_gia" and not moi.get("gia_bao", p.gia_bao):
         raise HTTPException(422, "Nhập giá trước khi chuyển sang Đã báo giá.")
     for k, v in moi.items():
-        setattr(p, k, v if v is not None or k == "gia_bao" else "")
+        setattr(p, k, v if v is not None or k in ("gia_bao", "gia_shop") else "")
     s.commit()
     return {"ok": True}

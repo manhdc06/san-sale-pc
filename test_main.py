@@ -100,3 +100,16 @@ def test_gia_ban(c):
     ma = c.post("/api/phieu", json=PHIEU | {"mon": [{"ten": "CPU A", "gia_web": 1}, {"ten": "khác"}]}).json()["ma"]
     mon = c.post(f"/api/phieu/{ma}/tra", json={"sdt": "0901234567"}).json()["mon"]
     assert mon[0]["gia_web"] == 800 and "gia_web" not in mon[1]
+
+
+def test_so_sanh_gia_shop_va_bang_cu(c):
+    with main.engine.begin() as k:  # giả lập bảng tạo từ bản chưa có cột gia_shop
+        k.execute(main.text("alter table phieu drop column gia_shop"))
+    main._da_tao_bang = False
+    ma = c.post("/api/phieu", json=PHIEU).json()["ma"]
+    id = next(p["id"] for p in c.get("/api/quan-ly/phieu", auth=AD).json()["phieu"] if p["ma"] == ma)
+    d = {"trang_thai": "bao_gia", "gia_bao": 900, "gia_shop": 1000}
+    assert c.patch(f"/api/quan-ly/phieu/{id}", json=d, auth=AD).status_code == 200
+    r = c.post(f"/api/phieu/{ma}/tra", json={"sdt": "0901234567"}).json()
+    assert (r["gia_shop"], r["gia_bao"]) == (1000, 900)
+    assert c.patch(f"/api/quan-ly/phieu/{id}", json={"gia_shop": None}, auth=AD).status_code == 200
