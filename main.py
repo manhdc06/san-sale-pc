@@ -78,6 +78,14 @@ class Phieu(Base):
     tao_luc: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
+class GiaBan(Base):
+    """Giá chủ trang tự nhập cho món bày sẵn. mon = đúng tên ở data-mon trong index.html."""
+    __tablename__ = "gia_ban"
+    mon: Mapped[str] = mapped_column(String(300), primary_key=True)
+    gia_tt: Mapped[int | None] = mapped_column(BigInteger, default=None)  # giá thị trường, trống thì dùng giá trong trang
+    gia_minh: Mapped[int | None] = mapped_column(BigInteger, default=None)
+
+
 def chuan_sdt(v: str) -> str:
     so = re.sub(r"[\s.\-()]", "", v)
     so = re.sub(r"^(\+84|84)(?=\d{9}$)", "0", so)
@@ -115,6 +123,16 @@ class SuaPhieu(Gon):
     ghi_chu_rieng: str | None = Field(default=None, max_length=2000)
 
 
+class SuaGia(Gon):
+    mon: str = Field(min_length=1, max_length=300)
+    gia_tt: int | None = Field(default=None, gt=0, le=10_000_000_000)
+    gia_minh: int | None = Field(default=None, gt=0, le=10_000_000_000)
+
+
+class BangGia(BaseModel):
+    gia: list[SuaGia] = Field(min_length=1, max_length=300)
+
+
 _da_tao_bang = False
 
 
@@ -125,8 +143,9 @@ def tao_bang() -> None:
     Base.metadata.create_all(engine)
     if engine.dialect.name == "postgresql":
         with engine.begin() as c:  # chặn đọc bảng qua Data API công khai của Supabase
-            if not c.scalar(text("select relrowsecurity from pg_class where oid = 'phieu'::regclass")):
-                c.execute(text("alter table phieu enable row level security"))
+            for b in ("phieu", "gia_ban"):
+                if not c.scalar(text(f"select relrowsecurity from pg_class where oid = '{b}'::regclass")):
+                    c.execute(text(f"alter table {b} enable row level security"))
     _da_tao_bang = True
 
 
@@ -201,6 +220,8 @@ async def dau_bao_mat(request: Request, call_next):
     r.headers["Referrer-Policy"] = "same-origin"
     if request.url.path.startswith("/anh/"):
         r.headers["Cache-Control"] = "public, max-age=86400"
+    elif request.url.path == "/api/gia" and r.status_code == 200:
+        r.headers["Cache-Control"] = "public, max-age=0, s-maxage=20"
     elif request.url.path != "/":
         r.headers["Cache-Control"] = "no-store"
     return r
@@ -220,7 +241,10 @@ def gui_phieu(d: PhieuMoi, s: DB):
     ma = "MN" + "".join(secrets.choice(CHU_MA) for _ in range(6))
     if d.website:  # máy spam: trả lời như thật nhưng không lưu
         return {"ma": ma}
-    s.add(Phieu(ma=ma, ten=d.ten, sdt=d.sdt, mon=[m.model_dump() for m in d.mon], ghi_chu=d.ghi_chu))
+    gia = dict(s.execute(select(GiaBan.mon, GiaBan.gia_minh).where(GiaBan.mon.in_([m.ten for m in d.mon]))).all())
+    # giữ lại giá khách thấy trên trang lúc gửi, để sau này đổi giá không cãi nhau
+    mon = [m.model_dump() | ({"gia_web": gia[m.ten]} if gia.get(m.ten) else {}) for m in d.mon]
+    s.add(Phieu(ma=ma, ten=d.ten, sdt=d.sdt, mon=mon, ghi_chu=d.ghi_chu))
     s.commit()
     return {"ma": ma}
 
@@ -238,6 +262,24 @@ def dong_y(ma: str, d: CoSdt, s: DB):
     p.trang_thai = "dong_y"
     s.commit()
     return cho_khach(p)
+
+
+@app.get("/api/gia")
+def xem_gia(s: DB):
+    return {g.mon: {"tt": g.gia_tt, "minh": g.gia_minh} for g in s.scalars(select(GiaBan))}
+
+
+@app.get("/quan-ly/gia", include_in_schema=False, dependencies=[Depends(quan_ly)])
+def trang_gia():
+    return FileResponse(GOC / "quan-ly-gia.html")
+
+
+@app.put("/api/quan-ly/gia", dependencies=[Depends(quan_ly)])
+def sua_gia(d: BangGia, s: DB):
+    for g in d.gia:
+        s.merge(GiaBan(**g.model_dump()))
+    s.commit()
+    return {"ok": True}
 
 
 @app.get("/quan-ly", include_in_schema=False, dependencies=[Depends(quan_ly)])

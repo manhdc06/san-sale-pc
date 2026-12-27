@@ -85,3 +85,18 @@ def test_bo_tham_so_la_trong_url_vercel():
     u = "postgres://a:b%40c@h:6543/postgres?sslmode=require&supa=base-pooler.x"
     assert main.bo_tham_so_la(u) == "postgres://a:b%40c@h:6543/postgres?sslmode=require"
     assert main.bo_tham_so_la("sqlite:///x.db") == "sqlite:///x.db"
+
+
+def test_gia_ban(c):
+    b = {"gia": [{"mon": "CPU A", "gia_minh": 900}, {"mon": "CPU B", "gia_tt": 2000, "gia_minh": None}]}
+    assert c.put("/api/quan-ly/gia", json=b).status_code == 401
+    assert c.get("/quan-ly/gia").status_code == 401
+    assert c.put("/api/quan-ly/gia", json={"gia": [{"mon": "x", "gia_minh": -1}]}, auth=AD).status_code == 422
+    assert c.put("/api/quan-ly/gia", json=b, auth=AD).status_code == 200
+    assert c.get("/api/gia").json() == {"CPU A": {"tt": None, "minh": 900}, "CPU B": {"tt": 2000, "minh": None}}
+    b["gia"][0]["gia_minh"] = 800
+    c.put("/api/quan-ly/gia", json=b, auth=AD)
+    assert c.get("/api/gia").json()["CPU A"]["minh"] == 800
+    ma = c.post("/api/phieu", json=PHIEU | {"mon": [{"ten": "CPU A", "gia_web": 1}, {"ten": "khác"}]}).json()["ma"]
+    mon = c.post(f"/api/phieu/{ma}/tra", json={"sdt": "0901234567"}).json()["mon"]
+    assert mon[0]["gia_web"] == 800 and "gia_web" not in mon[1]
