@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import JSON, BigInteger, DateTime, String, Text, create_engine, func, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import NullPool
@@ -74,6 +74,8 @@ class Phieu(Base):
     trang_thai: Mapped[str] = mapped_column(String(12), default="moi", index=True)
     gia_bao: Mapped[int | None] = mapped_column(BigInteger, default=None)
     gia_shop: Mapped[int | None] = mapped_column(BigInteger, default=None)  # giá shop khác, để khách so sánh
+    gia_den: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)  # hết hạn giá báo
+    dong_y_luc: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     loi_nhan: Mapped[str] = mapped_column(Text, default="")  # khách đọc được
     ghi_chu_rieng: Mapped[str] = mapped_column(Text, default="")  # chỉ mình đọc
     tao_luc: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
@@ -110,6 +112,10 @@ class CoSdt(Gon):
     _sdt = field_validator("sdt")(chuan_sdt)
 
 
+class DongY(CoSdt):
+    gia: int | None = None  # giá khách đang nhìn thấy lúc bấm
+
+
 class PhieuMoi(CoSdt):
     ten: str = Field(min_length=1, max_length=80)
     mon: list[Mon] = Field(min_length=1, max_length=8)
@@ -121,6 +127,7 @@ class SuaPhieu(Gon):
     trang_thai: TrangThai | None = None
     gia_bao: int | None = Field(default=None, ge=0, le=10_000_000_000)
     gia_shop: int | None = Field(default=None, gt=0, le=10_000_000_000)
+    gia_den: AwareDatetime | None = None
     loi_nhan: str | None = Field(default=None, max_length=1000)
     ghi_chu_rieng: str | None = Field(default=None, max_length=2000)
 
@@ -143,10 +150,12 @@ def tao_bang() -> None:
     if _da_tao_bang:
         return
     Base.metadata.create_all(engine)
-    if "gia_shop" not in {c["name"] for c in inspect(engine).get_columns("phieu")}:  # bảng tạo từ bản cũ
-        neu = "if not exists " if engine.dialect.name == "postgresql" else ""
-        with engine.begin() as c:
-            c.execute(text(f"alter table phieu add column {neu}gia_shop bigint"))
+    co = {c["name"] for c in inspect(engine).get_columns("phieu")}
+    neu, gio = ("if not exists ", "timestamptz") if engine.dialect.name == "postgresql" else ("", "datetime")
+    for cot, kieu in (("gia_shop", "bigint"), ("gia_den", gio), ("dong_y_luc", gio)):  # bảng tạo từ bản cũ
+        if cot not in co:
+            with engine.begin() as c:
+                c.execute(text(f"alter table phieu add column {neu}{cot} {kieu}"))
     if engine.dialect.name == "postgresql":
         with engine.begin() as c:  # chặn đọc bảng qua Data API công khai của Supabase
             for b in ("phieu", "gia_ban"):
@@ -204,8 +213,12 @@ def quan_ly(request: Request, dn: Annotated[HTTPBasicCredentials, Depends(bao_ve
         raise HTTPException(401, "Sai tài khoản hoặc mật khẩu.", {"WWW-Authenticate": 'Basic realm="Muc Ngay"'})
 
 
+def co_mui_gio(d: datetime | None) -> datetime | None:
+    return d.replace(tzinfo=timezone.utc) if d and d.tzinfo is None else d  # SQLite bỏ mất múi giờ
+
+
 def cho_khach(p: Phieu) -> dict:
-    return {"ma": p.ma, "mon": p.mon, "trang_thai": p.trang_thai, "gia_bao": p.gia_bao, "gia_shop": p.gia_shop, "loi_nhan": p.loi_nhan, "tao_luc": p.tao_luc}
+    return {"ma": p.ma, "mon": p.mon, "trang_thai": p.trang_thai, "gia_bao": p.gia_bao, "gia_shop": p.gia_shop, "gia_den": co_mui_gio(p.gia_den), "loi_nhan": p.loi_nhan, "tao_luc": p.tao_luc}
 
 
 def tim(s: Session, ma: str, sdt: str) -> Phieu:
@@ -261,11 +274,16 @@ def tra_phieu(ma: str, d: CoSdt, s: DB):
 
 
 @app.post("/api/phieu/{ma}/dong-y", dependencies=[gioi_han("tra", 20, 600)])
-def dong_y(ma: str, d: CoSdt, s: DB):
+def dong_y(ma: str, d: DongY, s: DB):
     p = tim(s, ma, d.sdt)
     if p.trang_thai != "bao_gia" or not p.gia_bao:
         raise HTTPException(409, "Phiếu này chưa có giá để duyệt.")
+    if d.gia is not None and d.gia != p.gia_bao:
+        raise HTTPException(409, "Giá vừa được cập nhật. Bạn tra lại phiếu để xem giá mới.")
+    if p.gia_den and co_mui_gio(p.gia_den) < datetime.now(timezone.utc):
+        raise HTTPException(409, "Giá này đã hết hạn. Chúng tôi sẽ báo lại giá mới cho bạn.")
     p.trang_thai = "dong_y"
+    p.dong_y_luc = datetime.now(timezone.utc)
     s.commit()
     return cho_khach(p)
 
@@ -299,7 +317,7 @@ def ds_phieu(s: DB, trang_thai: TrangThai | None = None):
     if trang_thai:
         q = q.where(Phieu.trang_thai == trang_thai)
     dem = dict(s.execute(select(Phieu.trang_thai, func.count()).group_by(Phieu.trang_thai)).all())
-    them = ("id", "ten", "sdt", "ghi_chu", "ghi_chu_rieng")
+    them = ("id", "ten", "sdt", "ghi_chu", "ghi_chu_rieng", "dong_y_luc")
     return {"dem": dem, "phieu": [cho_khach(p) | {k: getattr(p, k) for k in them} for p in s.scalars(q)]}
 
 
@@ -313,7 +331,11 @@ def sua_phieu(id: int, d: SuaPhieu, s: DB):
         raise HTTPException(422, "Thiếu trạng thái.")
     if moi.get("trang_thai") == "bao_gia" and not moi.get("gia_bao", p.gia_bao):
         raise HTTPException(422, "Nhập giá trước khi chuyển sang Đã báo giá.")
+    if p.trang_thai in ("dong_y", "da_mua", "da_giao") and moi.get("trang_thai", p.trang_thai) != "bao_gia" and moi.get("gia_bao", p.gia_bao) != p.gia_bao:
+        raise HTTPException(409, "Khách đã đồng ý giá này. Muốn đổi giá thì chuyển về Đã báo giá để khách duyệt lại.")
+    if moi.get("gia_den"):
+        moi["gia_den"] = moi["gia_den"].astimezone(timezone.utc)
     for k, v in moi.items():
-        setattr(p, k, v if v is not None or k in ("gia_bao", "gia_shop") else "")
+        setattr(p, k, v if v is not None or k in ("gia_bao", "gia_shop", "gia_den") else "")
     s.commit()
     return {"ok": True}

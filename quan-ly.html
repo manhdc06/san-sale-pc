@@ -28,14 +28,16 @@ function ve(p){
   p.mon.forEach(m=>ul.append(el("li",`${m.ten} × ${m.so_luong}${m.gia?" (muốn: "+m.gia+")":""}${m.gia_web?" (giá trên trang: "+m.gia_web.toLocaleString("vi-VN")+"đ)":""}`)));
   g.href="https://zalo.me/"+p.sdt;g.target="_blank";g.rel="noopener";c.href="tel:"+p.sdt;
   const lh=el("p",p.ten+", ");lh.append(c,", ",g);const tg=el("p",new Date(p.tao_luc+(/Z|[+]/.test(p.tao_luc)?"":"Z")).toLocaleString("vi-VN"));tg.className="x";
-  t.append(el("h2",p.ma+": "+TT[p.trang_thai]),tg,lh,ul);if(p.ghi_chu)t.append(el("p","Khách ghi: "+p.ghi_chu));
-  const tt=el("select"),gia=el("input"),gs=el("input"),ss=el("p"),ln=el("textarea"),gr=el("textarea"),b=el("button","Lưu");b.className="c";
+  t.append(el("h2",p.ma+": "+TT[p.trang_thai]),tg,lh,ul);if(p.ghi_chu)t.append(el("p","Khách ghi: "+p.ghi_chu));if(p.gia_bao&&p.trang_thai==="bao_gia"){const c=el("button","Chép tin nhắn báo giá");c.type="button";c.style.marginTop="12px";c.onclick=async()=>{try{await navigator.clipboard.writeText(`Múc Ngay đã có giá cho phiếu ${p.ma} của bạn: ${p.gia_bao.toLocaleString("vi-VN")}đ. Bạn xem và bấm đồng ý ở đây nhé: ${location.origin}/?phieu=${p.ma} (nhập số điện thoại bạn đã ghi).`);c.textContent="Đã chép, dán vào Zalo"}catch{c.textContent="Chưa chép được"}};t.append(c)}
+  const tt=el("select"),gia=el("input"),gs=el("input"),hd=el("input"),ss=el("p"),ln=el("textarea"),gr=el("textarea"),b=el("button","Lưu");b.className="c";
   Object.entries(TT).forEach(([k,v])=>tt.append(new Option(v,k)));tt.value=p.trang_thai;gia.inputMode="numeric";gia.value=p.gia_bao?p.gia_bao.toLocaleString("vi-VN"):"";
+  const dia=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);hd.type="datetime-local";hd.value=p.gia_den?dia(new Date(p.gia_den)):p.trang_thai==="moi"||p.trang_thai==="canh_gia"?dia(new Date(Date.now()+864e5)):"";
+  if(p.dong_y_luc)t.append(el("p","Khách đồng ý giá lúc "+new Date(p.dong_y_luc+(/Z|[+]/.test(p.dong_y_luc)?"":"Z")).toLocaleString("vi-VN")));
   gs.inputMode="numeric";gs.value=(p.gia_shop||(p.trang_thai==="moi"||p.trang_thai==="canh_gia"?tongShop(p):0)||0).toLocaleString("vi-VN").replace(/^0$/,"");ss.className="x";ss.style.marginBottom="10px";
   const soSanh=()=>{const a=so(gs.value),b=so(gia.value);ss.textContent=!b?"":!a?"Chưa có giá shop khác, khách sẽ không thấy so sánh.":b<a?"Khách sẽ thấy: đỡ tốn "+(a-b).toLocaleString("vi-VN")+"đ":"Giá mình đang không rẻ hơn shop khác. Xoá ô giá shop nếu không muốn khách so."};
   [gia,gs].forEach(i=>i.oninput=()=>{const n=so(i.value);i.value=n?n.toLocaleString("vi-VN"):"";soSanh()});soSanh();ln.value=p.loi_nhan;gr.value=p.ghi_chu_rieng;ln.rows=gr.rows=2;
-  s.append(o("Trạng thái",tt),o("Tổng giá shop khác (đồng), để khách so sánh",gs),o("Giá báo khách (đồng)",gia),ss,o("Lời nhắn cho khách",ln),o("Ghi chú riêng, khách không thấy",gr),b);
-  s.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await goi("/api/quan-ly/phieu/"+p.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trang_thai:tt.value,gia_bao:Number(gia.value.replace(/\D/g,""))||null,gia_shop:so(gs.value),loi_nhan:ln.value,ghi_chu_rieng:gr.value})});$("#tin").textContent="Đã lưu "+p.ma;await tai()}catch(er){$("#tin").textContent=er.message;b.disabled=false}};
+  s.append(o("Trạng thái",tt),o("Tổng giá shop khác (đồng), để khách so sánh",gs),o("Giá báo khách (đồng)",gia),ss,o("Giữ giá đến",hd),o("Lời nhắn cho khách",ln),o("Ghi chú riêng, khách không thấy",gr),b);
+  s.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await goi("/api/quan-ly/phieu/"+p.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trang_thai:tt.value,gia_bao:Number(gia.value.replace(/\D/g,""))||null,gia_shop:so(gs.value),gia_den:hd.value?new Date(hd.value).toISOString():null,loi_nhan:ln.value,ghi_chu_rieng:gr.value})});$("#tin").textContent="Đã lưu "+p.ma;await tai()}catch(er){$("#tin").textContent=er.message;b.disabled=false}};
   a.append(t,s);return a}
 $("#loc").onchange=tai;$("#tai").onclick=()=>{$("#tin").textContent="";tai()};tai();
 </script></body></html>

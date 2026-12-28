@@ -113,3 +113,19 @@ def test_so_sanh_gia_shop_va_bang_cu(c):
     r = c.post(f"/api/phieu/{ma}/tra", json={"sdt": "0901234567"}).json()
     assert (r["gia_shop"], r["gia_bao"]) == (1000, 900)
     assert c.patch(f"/api/quan-ly/phieu/{id}", json={"gia_shop": None}, auth=AD).status_code == 200
+
+
+def test_gia_het_han_va_chot_gia(c):
+    ma = c.post("/api/phieu", json=PHIEU).json()["ma"]
+    id = next(p["id"] for p in c.get("/api/quan-ly/phieu", auth=AD).json()["phieu"] if p["ma"] == ma)
+    sua = lambda **d: c.patch(f"/api/quan-ly/phieu/{id}", json=d, auth=AD).status_code
+    dy = lambda gia: c.post(f"/api/phieu/{ma}/dong-y", json={"sdt": "0901234567", "gia": gia}).status_code
+    assert sua(trang_thai="bao_gia", gia_bao=900, gia_den="2020-01-01T00:00:00Z") == 200
+    assert dy(900) == 409  # hết hạn
+    assert sua(gia_den="2099-01-01T07:00:00+07:00") == 200
+    assert c.post(f"/api/phieu/{ma}/tra", json={"sdt": "0901234567"}).json()["gia_den"].startswith("2099-01-01T00:00")
+    assert dy(800) == 409  # khách đang nhìn giá cũ
+    assert dy(900) == 200
+    assert sua(gia_bao=1000) == 409  # đã chốt
+    assert sua(trang_thai="da_mua", gia_bao=900) == 200
+    assert sua(trang_thai="bao_gia", gia_bao=1000) == 200
