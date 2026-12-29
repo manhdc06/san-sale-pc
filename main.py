@@ -1,4 +1,4 @@
-"""Backend Múc Ngay: nhận phiếu nhờ mua, tra phiếu, trang quản lý."""
+"""Backend Múc Ngay: nhận đơn hàng (bảng phieu), tra đơn, giá bán và tồn kho, trang quản lý."""
 import os
 import re
 import secrets
@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import JSON, BigInteger, DateTime, String, Text, create_engine, func, inspect, select, text
+from sqlalchemy import JSON, BigInteger, DateTime, Integer, String, Text, create_engine, func, inspect, select, text, update
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.pool import NullPool
 
@@ -78,6 +78,7 @@ class Phieu(Base):
     dong_y_luc: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     loi_nhan: Mapped[str] = mapped_column(Text, default="")  # khách đọc được
     ghi_chu_rieng: Mapped[str] = mapped_column(Text, default="")  # chỉ mình đọc
+    da_tru: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), default=None)  # số đã trừ kho theo tên món
     tao_luc: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
@@ -87,6 +88,7 @@ class GiaBan(Base):
     mon: Mapped[str] = mapped_column(String(300), primary_key=True)
     gia_tt: Mapped[int | None] = mapped_column(BigInteger, default=None)  # giá thị trường, trống thì dùng giá trong trang
     gia_minh: Mapped[int | None] = mapped_column(BigInteger, default=None)
+    ton: Mapped[int | None] = mapped_column(Integer, default=None)  # số còn trong kho, trống là chưa nhập
 
 
 def chuan_sdt(v: str) -> str:
@@ -136,6 +138,7 @@ class SuaGia(Gon):
     mon: str = Field(min_length=1, max_length=300)
     gia_tt: int | None = Field(default=None, gt=0, le=10_000_000_000)
     gia_minh: int | None = Field(default=None, gt=0, le=10_000_000_000)
+    ton: int | None = Field(default=None, ge=0, le=100_000)
 
 
 class BangGia(BaseModel):
@@ -150,12 +153,14 @@ def tao_bang() -> None:
     if _da_tao_bang:
         return
     Base.metadata.create_all(engine)
-    co = {c["name"] for c in inspect(engine).get_columns("phieu")}
     neu, gio = ("if not exists ", "timestamptz") if engine.dialect.name == "postgresql" else ("", "datetime")
-    for cot, kieu in (("gia_shop", "bigint"), ("gia_den", gio), ("dong_y_luc", gio)):  # bảng tạo từ bản cũ
-        if cot not in co:
-            with engine.begin() as c:
-                c.execute(text(f"alter table phieu add column {neu}{cot} {kieu}"))
+    moi = {"phieu": (("gia_shop", "bigint"), ("gia_den", gio), ("dong_y_luc", gio), ("da_tru", "json")), "gia_ban": (("ton", "integer"),)}
+    for bang, ds in moi.items():  # bảng tạo từ bản cũ
+        co = {c["name"] for c in inspect(engine).get_columns(bang)}
+        for cot, kieu in ds:
+            if cot not in co:
+                with engine.begin() as c:
+                    c.execute(text(f"alter table {bang} add column {neu}{cot} {kieu}"))
     if engine.dialect.name == "postgresql":
         with engine.begin() as c:  # chặn đọc bảng qua Data API công khai của Supabase
             for b in ("phieu", "gia_ban"):
@@ -166,7 +171,7 @@ def tao_bang() -> None:
 
 def db():
     if THIEU_DB:
-        raise HTTPException(503, "Trang chưa nhận phiếu được. Bạn quay lại sau nhé.")
+        raise HTTPException(503, "Trang chưa nhận đơn được. Bạn quay lại sau nhé.")
     tao_bang()
     with Session(engine) as s:
         yield s
@@ -224,8 +229,43 @@ def cho_khach(p: Phieu) -> dict:
 def tim(s: Session, ma: str, sdt: str) -> Phieu:
     p = s.scalar(select(Phieu).where(Phieu.ma == ma.strip().upper(), Phieu.sdt == sdt))
     if not p:
-        raise HTTPException(404, "Không thấy phiếu này. Kiểm tra lại số phiếu và số điện thoại.")
+        raise HTTPException(404, "Không thấy đơn này. Kiểm tra lại mã đơn và số điện thoại.")
     return p
+
+
+DA_CHOT = ("dong_y", "da_mua", "da_giao")
+
+
+def dem_mon(mon: list[dict]) -> dict[str, int]:
+    d: dict[str, int] = {}
+    for m in mon:
+        d[m["ten"]] = d.get(m["ten"], 0) + m["so_luong"]
+    return d
+
+
+def kho(s: Session, mon: list[dict], khoa: bool = False) -> dict[str, tuple[GiaBan, int]]:
+    """Các món có theo dõi tồn kho, kèm số cần. Không đủ hàng thì báo 409."""
+    can = dem_mon(mon)
+    q = select(GiaBan).where(GiaBan.mon.in_(can), GiaBan.ton.is_not(None)).order_by(GiaBan.mon)
+    co = {g.mon: (g, can[g.mon]) for g in s.scalars(q.with_for_update() if khoa else q)}
+    for g, n in co.values():
+        if g.ton < n:
+            raise HTTPException(409, f"{g.mon} {f'chỉ còn {g.ton}' if g.ton else 'đã hết hàng'}.")
+    return co
+
+
+def chot_kho(s: Session, p: Phieu, chot: bool) -> None:
+    if chot and p.da_tru is None:
+        co = kho(s, p.mon, khoa=True)
+        for g, n in co.values():
+            # trừ ngay trong câu lệnh để hai khách chốt cùng lúc không trừ chồng
+            if not s.execute(update(GiaBan).where(GiaBan.mon == g.mon, GiaBan.ton >= n).values(ton=GiaBan.ton - n)).rowcount:
+                raise HTTPException(409, f"{g.mon} vừa hết hàng.")
+        p.da_tru = {ten: n for ten, (_, n) in co.items()}
+    elif not chot and p.da_tru is not None:
+        for ten, n in p.da_tru.items():
+            s.execute(update(GiaBan).where(GiaBan.mon == ten, GiaBan.ton.is_not(None)).values(ton=GiaBan.ton + n))
+        p.da_tru = None
 
 
 app = FastAPI(title="Múc Ngay", docs_url=None, redoc_url=None, openapi_url=None)
@@ -260,6 +300,7 @@ def gui_phieu(d: PhieuMoi, s: DB):
     ma = "MN" + "".join(secrets.choice(CHU_MA) for _ in range(6))
     if d.website:  # máy spam: trả lời như thật nhưng không lưu
         return {"ma": ma}
+    kho(s, [m.model_dump() for m in d.mon])
     gia = dict(s.execute(select(GiaBan.mon, GiaBan.gia_minh).where(GiaBan.mon.in_([m.ten for m in d.mon]))).all())
     # giữ lại giá khách thấy trên trang lúc gửi, để sau này đổi giá không cãi nhau
     mon = [m.model_dump() | ({"gia_web": gia[m.ten]} if gia.get(m.ten) else {}) for m in d.mon]
@@ -277,11 +318,12 @@ def tra_phieu(ma: str, d: CoSdt, s: DB):
 def dong_y(ma: str, d: DongY, s: DB):
     p = tim(s, ma, d.sdt)
     if p.trang_thai != "bao_gia" or not p.gia_bao:
-        raise HTTPException(409, "Phiếu này chưa có giá để duyệt.")
+        raise HTTPException(409, "Đơn này chưa có giá để chốt.")
     if d.gia is not None and d.gia != p.gia_bao:
-        raise HTTPException(409, "Giá vừa được cập nhật. Bạn tra lại phiếu để xem giá mới.")
+        raise HTTPException(409, "Giá vừa được cập nhật. Bạn tra lại đơn để xem giá mới.")
     if p.gia_den and co_mui_gio(p.gia_den) < datetime.now(timezone.utc):
         raise HTTPException(409, "Giá này đã hết hạn. Chúng tôi sẽ báo lại giá mới cho bạn.")
+    chot_kho(s, p, True)
     p.trang_thai = "dong_y"
     p.dong_y_luc = datetime.now(timezone.utc)
     s.commit()
@@ -290,7 +332,7 @@ def dong_y(ma: str, d: DongY, s: DB):
 
 @app.get("/api/gia")
 def xem_gia(s: DB):
-    return {g.mon: {"tt": g.gia_tt, "minh": g.gia_minh} for g in s.scalars(select(GiaBan))}
+    return {g.mon: {"tt": g.gia_tt, "minh": g.gia_minh, "ton": g.ton} for g in s.scalars(select(GiaBan))}
 
 
 @app.get("/quan-ly/gia", include_in_schema=False, dependencies=[Depends(quan_ly)])
@@ -301,7 +343,7 @@ def trang_gia():
 @app.put("/api/quan-ly/gia", dependencies=[Depends(quan_ly)])
 def sua_gia(d: BangGia, s: DB):
     for g in d.gia:
-        s.merge(GiaBan(**g.model_dump()))
+        s.merge(GiaBan(**g.model_dump(exclude_unset=True)))  # ô không gửi thì giữ nguyên
     s.commit()
     return {"ok": True}
 
@@ -325,7 +367,7 @@ def ds_phieu(s: DB, trang_thai: TrangThai | None = None):
 def sua_phieu(id: int, d: SuaPhieu, s: DB):
     p = s.get(Phieu, id)
     if not p:
-        raise HTTPException(404, "Không thấy phiếu.")
+        raise HTTPException(404, "Không thấy đơn.")
     moi = d.model_dump(exclude_unset=True)
     if moi.get("trang_thai", "x") is None:
         raise HTTPException(422, "Thiếu trạng thái.")
@@ -333,6 +375,9 @@ def sua_phieu(id: int, d: SuaPhieu, s: DB):
         raise HTTPException(422, "Nhập giá trước khi chuyển sang Đã báo giá.")
     if p.trang_thai in ("dong_y", "da_mua", "da_giao") and moi.get("trang_thai", p.trang_thai) != "bao_gia" and moi.get("gia_bao", p.gia_bao) != p.gia_bao:
         raise HTTPException(409, "Khách đã đồng ý giá này. Muốn đổi giá thì chuyển về Đã báo giá để khách duyệt lại.")
+    sau = moi.get("trang_thai", p.trang_thai)
+    if (sau in DA_CHOT) != (p.trang_thai in DA_CHOT):
+        chot_kho(s, p, sau in DA_CHOT)
     if moi.get("gia_den"):
         moi["gia_den"] = moi["gia_den"].astimezone(timezone.utc)
     for k, v in moi.items():

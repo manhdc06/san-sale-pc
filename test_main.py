@@ -93,7 +93,7 @@ def test_gia_ban(c):
     assert c.get("/quan-ly/gia").status_code == 401
     assert c.put("/api/quan-ly/gia", json={"gia": [{"mon": "x", "gia_minh": -1}]}, auth=AD).status_code == 422
     assert c.put("/api/quan-ly/gia", json=b, auth=AD).status_code == 200
-    assert c.get("/api/gia").json() == {"CPU A": {"tt": None, "minh": 900}, "CPU B": {"tt": 2000, "minh": None}}
+    assert c.get("/api/gia").json() == {"CPU A": {"tt": None, "minh": 900, "ton": None}, "CPU B": {"tt": 2000, "minh": None, "ton": None}}
     b["gia"][0]["gia_minh"] = 800
     c.put("/api/quan-ly/gia", json=b, auth=AD)
     assert c.get("/api/gia").json()["CPU A"]["minh"] == 800
@@ -129,3 +129,25 @@ def test_gia_het_han_va_chot_gia(c):
     assert sua(gia_bao=1000) == 409  # đã chốt
     assert sua(trang_thai="da_mua", gia_bao=900) == 200
     assert sua(trang_thai="bao_gia", gia_bao=1000) == 200
+
+
+def test_ton_kho(c):
+    luu = lambda **d: c.put("/api/quan-ly/gia", json={"gia": [{"mon": "RAM K"} | d]}, auth=AD).status_code
+    ton = lambda: c.get("/api/gia").json()["RAM K"]["ton"]
+    dat = lambda n: c.post("/api/phieu", json=PHIEU | {"mon": [{"ten": "RAM K", "so_luong": n}]})
+    assert luu(ton=-1) == 422 and luu(ton=3, gia_minh=100) == 200
+    assert dat(4).status_code == 409 and "chỉ còn 3" in dat(4).json()["detail"]
+    main._luot.clear()
+    ma = [dat(2).json()["ma"], dat(2).json()["ma"]]
+    assert ton() == 3  # mới đặt thì chưa trừ
+    id = {p["ma"]: p["id"] for p in c.get("/api/quan-ly/phieu", auth=AD).json()["phieu"]}
+    sua = lambda i, **d: c.patch(f"/api/quan-ly/phieu/{id[ma[i]]}", json=d, auth=AD).status_code
+    chot = lambda i: c.post(f"/api/phieu/{ma[i]}/dong-y", json={"sdt": "0901234567"}).status_code
+    assert sua(0, trang_thai="bao_gia", gia_bao=200) == sua(1, trang_thai="bao_gia", gia_bao=200) == 200
+    assert chot(0) == 200 and ton() == 1
+    assert chot(1) == 409 and ton() == 1  # không đủ hàng cho đơn thứ hai
+    assert sua(0, trang_thai="da_giao") == 200 and ton() == 1  # không trừ hai lần
+    assert sua(0, trang_thai="huy") == 200 and ton() == 3  # huỷ thì trả lại kho
+    assert sua(0, trang_thai="huy") == 200 and ton() == 3
+    assert chot(1) == 200 and ton() == 1
+    assert luu(gia_minh=90) == 200 and ton() == 1  # sửa giá không đụng tới kho
